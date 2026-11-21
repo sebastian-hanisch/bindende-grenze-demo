@@ -1,4 +1,4 @@
-"""Plattformfester Zufall: SplitMix64 nur mit Ganzzahlen (wörtlich wie in den Messreihen der Vormessung und von AP 0).
+"""Plattformfester Zufall: SplitMix64 nur mit Ganzzahlen (wörtlich wie in der ersten und zweiten Messreihe).
 
 `uniform()` nimmt die oberen 53 Bit und multipliziert mit 2^-53 (exakt in Gleitkomma); es gibt keinen Aufruf von `math.log`, `math.cos` oder `hash()`.
 Dieselbe Folge unter Windows und Linux (tests/test_rng.py)."""

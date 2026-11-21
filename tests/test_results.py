@@ -18,7 +18,9 @@ H = RES["hauptraster"]
 # ------------------------------------------------------------------------------------------------ Aufbau
 
 def test_version_quelle_und_groesse():
-    assert RES["version"] == 1 and "Messreihen" in RES["quelle"] and "Rohdaten liegen nicht im Repo" in RES["quelle"]
+    assert RES["version"] == 1 and "zweite Messreihe" in RES["quelle"] and "Rohdaten liegen nicht im Repo" in RES["quelle"]
+    for wort in ("Vormessung", "AP 0"):
+        assert wort not in RES["quelle"]
     assert R.PATH.stat().st_size < 300_000                                                 # Aggregate und fünf Presets, keine Rohdaten
 
 
@@ -119,7 +121,7 @@ def test_depot_rand():
 
 def test_mengenverteilungen_a1():
     a = RES["mengenverteilungen"]
-    assert a["ampel"] == "ROT" and a["referenz_std"] == {"n": 144, "ueber100": 0.9167, "ueber200": 0.0, "median_d2": 0.0, "mittel_d2_100": 3.9269}
+    assert a["ampel"] == "ROT" and a["referenz_std"] == {"n": 144, "n100": 48, "ueber100": 0.9167, "ueber200": 0.0, "median_d2": 0.0, "mittel_d2_100": 3.9269}
     kenn = {d: (v["B1"], v["B2"], v["B3"]) for d, v in a["verteilungen"].items()}
     assert kenn == {"weit": (True, True, True), "schief": (True, True, True), "fast": (False, True, False)}
     f = a["verteilungen"]["fast"]
@@ -220,3 +222,36 @@ def test_zelle_und_verteilung_zugriffe():
     assert R.zelle(20, 3, "unabhaengig", 100, 0, depot="rand")["klasse"]["m2"] == "relevant"
     assert R.zelle(30, 3, "unabhaengig", 100, 0) is None
     assert R.verteilung("fast")["B1"] is False and R.verteilung("weit")["n"] == 144
+
+
+# ------------------------------------------------------------------------------------------------ Felder aus der Aussagenprüfung (neu)
+
+def test_felder_der_aussagenpruefung():
+    h = RES["hauptraster"]
+    # Anteil Δ2 = 0 und Überlast je Stufe: aus den Zellen nachgerechnet
+    for b in (100, 125, 200):
+        zz = [c for c in h["zellen"] if c["beta"] == b]
+        null = sum(1 for c in zz for x in c["d2_je_instanz"] if abs(x) < 1e-9) / sum(len(c["d2_je_instanz"]) for c in zz)
+        assert abs(null - h["delta2"]["anteil_null_bei_beta"][str(b)]) < 1e-3
+        for rho in ("gleichlaufend", "unabhaengig", "gegenlaeufig"):
+            cc = [c for c in zz if c["rho"] == rho]
+            assert abs(sum(c["ueber"] for c in cc) / len(cc) - h["ueber_je_rho_beta"][f"{rho}|{b}"]["ueber"]) < 1e-3
+            assert h["ueber_je_rho_beta"][f"{rho}|{b}"]["n"] == 64
+    assert [h["delta2"]["anteil_null_bei_beta"][b] for b in ("100", "125", "200")] == [0.1146, 0.7396, 0.9583]
+    assert h["fahrzeuge_ueber_k"] == {"3": {"hoechstens_k": 46, "mittel": 3.681, "n": 144}, "5": {"hoechstens_k": 19, "mittel": 5.868, "n": 144}}
+    assert h["fahrzeuge_ueber_k_reserve5"] == {"3": {"hoechstens_k": 138, "n": 144}, "5": {"hoechstens_k": 126, "n": 144}}
+    assert RES["hauptdimension"] == {"masse": 2976, "n": 2976}                         # in allen gemessenen Instanzen ist die Hauptdimension die Masse (β ≥ 1)
+    for key, k, s, beta_, opt, luecken in (("orakel_m6", 2, 0, [100, 200], 57, [1.01, 1.47, 2.17]), ("orakel_c2", 3, 5, [100, 200], 47, [1.11])):
+        o = RES[key]
+        assert (o["k"], o["reserve"], o["beta"], o["n_kunden"], o["bei_optimum"], o["luecken_ueber_null"], o["luecken_ueber_null_n_kunden"]) == (k, s, beta_, [10, 12], opt, luecken, [12])
+    sd = RES["mengenverteilungen"]["streuung_der_dichte"]
+    assert [t["verteilung"] for t in sd["terzile"]] == [{"fast": 48, "schief": 0, "weit": 0}, {"fast": 0, "schief": 27, "weit": 21}, {"fast": 0, "schief": 21, "weit": 27}]
+    assert [t["zusammenhang"] for t in sd["terzile"]] == [{"gegenlaeufig": 16, "gleichlaufend": 16, "unabhaengig": 16}, {"gegenlaeufig": 2, "gleichlaufend": 32, "unabhaengig": 14},
+                                                         {"gegenlaeufig": 30, "gleichlaufend": 0, "unabhaengig": 18}]
+    hv = sd["haelften_je_verteilung"]
+    assert [(hv[d]["n_je_haelfte"], hv[d]["ueber_niedrig"], hv[d]["ueber_hoch"]) for d in ("weit", "schief", "fast")] == [(24, 0.9167, 1.0), (24, 0.9167, 1.0), (24, 0.125, 0.2917)]
+    for v in RES["mengenverteilungen"]["verteilungen"].values():
+        assert v["n100"] == 48 and all("d2_anteil_ge1" in g for g in v["je_rho_beta"].values())
+    c = RES["suche_n40"]
+    assert (c["lauf_c_n"], c["lauf_c_gleich"], c["lauf_c_besser"], c["lauf_c_schlechter"], c["lauf_c_k"]) == (12, 10, 1, 1, {"3": 6, "5": 6})
+    assert RES["plattform"]["windows_platform"].startswith("Windows") and "WSL2" in RES["plattform"]["linux_platform"] and RES["plattform"]["cpu_count"] == RES["plattform"]["cpu_count_linux"]

@@ -34,9 +34,9 @@ OWN_SEED_MAX = 299                         # „Neue Instanz“ würfelt einen Z
 F_FIX = 250                                # Fixkosten je Fahrzeug in Entfernungseinheiten = 25 Längeneinheiten (wie in den Messreihen)
 SCALE = 10
 ITERS = 1000                               # Iterationen der Suche, wie in den Messreihen
-LIVE_ZEIT = {20: "lokal gemessen etwa 2 Sekunden", 40: "lokal gemessen etwa 4 bis 5 Sekunden"}          # Kern: Messung tools/MESSUNG_LIVE.md
-FAUST_ZEIT = {20: "lokal gemessen etwa 2 Sekunden", 40: "lokal gemessen etwa 4 bis 6 Sekunden"}
-LIVE_NOTE = "Die Rechenzeiten sind lokal gemessen (Wanduhr, ein Prozess, teils unter fremder Last), auf Streamlit Cloud nicht."
+LIVE_ZEIT = {20: "bei freiem Prozessor lokal gemessen etwa 2 Sekunden, unter Last länger", 40: "bei freiem Prozessor lokal gemessen etwa 4 bis 5 Sekunden, unter Last länger"}          # Kern: Messung tools/MESSUNG_LIVE.md
+FAUST_ZEIT = {20: "bei freiem Prozessor lokal gemessen etwa 2 Sekunden, unter Last länger", 40: "bei freiem Prozessor lokal gemessen etwa 4 bis 6 Sekunden, unter Last länger"}
+LIVE_NOTE = "Die Rechenzeiten sind lokal gemessen (Wanduhr, ein Prozess; die Angabe „etwa 2 Sekunden“ gilt bei freiem Prozessor, unter Last dauerte dieselbe Rechnung deutlich länger, siehe Reiter „Messreihe“), auf Streamlit Cloud nicht."
 
 # --- Schwellen der Meldungen (gesetzt, nicht hergeleitet; messplan_kapazitaeten.md Abschnitt 4)
 M1_NIE, M1_OFT = 0.10, 0.50                # „reicht eine Kapazität“: nie bis 10 % der Instanzen mit überladener Nebendimension, oft ab 50 %
@@ -65,12 +65,12 @@ PRESETS = {
 }
 PRESET_INDEX = {name: i + 1 for i, name in enumerate(PRESETS)}
 PRESET_HELP = {
-    "Grenzfall (unabhängig, β = 1,15)": "20 Kunden, 3 Ladungen, Masse und Volumen unabhängig, das Volumen 1,15-mal so locker wie die Masse: der Standard, nicht der größte Effekt. "
-                                       "Gewählt nach dem Kriterium: Die Haupt-Lösung überlädt die zweite Grenze, und die Reparatur liegt höchstens 1 % über der Suche mit beiden Kapazitäten.",
+    "Grenzfall (unabhängig, β = 1,15)": "20 Kunden, 3 Ladungen, Masse und Volumen unabhängig, das Volumen 1,15-mal so locker wie die Masse: der Ausgangspunkt der App, kein typischer Fall. "
+                                       "Die Instanz wurde danach gewählt, dass die Haupt-Lösung die zweite Grenze überlädt und die Reparatur höchstens 1 % über der Suche mit beiden Kapazitäten liegt.",
     "Beide Grenzen gleich knapp (gegenläufig, β = 1,00)": "20 Kunden, 5 Ladungen, Masse und Volumen gegenläufig, β = 1,00: beide Grenzen gleich knapp. "
                                                          "Gewählt nach dem Kriterium: Δ2 mindestens 3 % und mindestens ein Fahrzeug mehr, wenn beide Grenzen gelten.",
     "Eine Grenze reicht (β = 2,00)": "40 Kunden, 3 Ladungen, das Volumen doppelt so locker wie die Masse. Gewählt nach dem Kriterium: Die Haupt-Lösung ist in beiden Kapazitäten zulässig "
-                                    "(Δ2 = 0), und die Faustregel „größte normierte Last“ liegt mindestens 1 % über der Suche mit beiden Kapazitäten. Die Lösungen dieses Presets sind gespeichert.",
+                                    "(Δ2 = 0), und die Faustregel „größte normierte Last“ liegt mindestens 1 % über der Suche mit beiden Kapazitäten.",
     "Gleichlauf (β = 1,15)": "Gleichlaufende Ware (schwere Stücke sind groß) bei demselben β wie der Grenzfall. Gewählt nach dem Kriterium: Rangkorrelation von Masse und Volumen mindestens 0,8 "
                             "und die Haupt-Lösung in beiden Kapazitäten zulässig.",
     "Gegenläufig (β = 1,15)": "Gegenläufige Ware (schwere Stücke sind klein) bei demselben β wie der Grenzfall. Gewählt nach dem Kriterium: Rangkorrelation höchstens −0,8, "

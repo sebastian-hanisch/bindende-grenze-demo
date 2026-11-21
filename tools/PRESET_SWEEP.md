@@ -1,18 +1,18 @@
-# Zufalls-Seeds der fünf Presets (AP 0 Punkt f, Plan Abschnitt 7)
+# Zufalls-Seeds der fünf Presets (zweite Messreihe, Punkt f)
 
 Erzeugt von `tools/preset_sweep_md.py` aus `tools/preset_suche.json` (Suche: `tools/find_preset_seeds.py`) und `data/bdg_results.json`. Alle Läufe: Depot Mitte, Reserve 0 %, Fixkosten 250, 1 000 Iterationen, Kern der Demo (`bdg_core.py`).
 
-## Regel (vor der Suche festgelegt)
+## Regeln (die Kriterien sowie Regel 1 und 3 vor der Suche festgelegt; Regel 2 nach dem ersten Lauf ergänzt)
 
 1. Je Preset werden die Zufalls-Seeds 850000, 850001, … der Reihe nach gerechnet und gegen das Kriterium des Presets geprüft (`bdg_messreihe.preset_ok`); die Suche eines Presets endet nach fünf Treffern oder nach 200 Kandidaten.
 2. Ein Preset nimmt den ersten Treffer, dessen Zufalls-Seed in keinem Preset mit kleinerer Nummer vorkommt. Jeder Zufalls-Seed erscheint damit in höchstens einem Preset; zwei Presets mit demselben Zufalls-Seed hätten dieselben Orte und Massen (nur das Volumen und die Kapazitäten unterscheiden sich).
 3. Die Kandidatennummer ist die Stelle des gewählten Zufalls-Seeds in der Reihe (850000 = 1).
 
-AP 0 (f) hatte je Preset den ersten Treffer genommen und dabei 850000 für die Presets 2 und 4 sowie 850002 für die Presets 1 und 5 gefunden. Die Presets 1 bis 3 behalten ihre Zufalls-Seeds; die Presets 4 und 5 nehmen den nächsten freien Treffer (Regel 2). Der Kern der Demo wiederholt die ersten Treffer von AP 0 (f): 850002, 850000 und 850001 für die Presets 1 bis 3 (Kosten und Δ2 gleich, Test `tests/test_reproduktion.py`).
+Die zweite Messreihe (Punkt f) hatte je Preset den ersten Treffer genommen und dabei 850000 für die Presets 2 und 4 sowie 850002 für die Presets 1 und 5 gefunden. Die Presets 1 bis 3 behalten ihre Zufalls-Seeds; die Presets 4 und 5 nehmen den nächsten freien Treffer (Regel 2). Der Kern der Demo wiederholt die ersten Treffer der zweiten Messreihe (Punkt f): 850002, 850000 und 850001 für die Presets 1 bis 3 (Kosten und Δ2 gleich, Test `tests/test_reproduktion.py`).
 
 ## Ergebnis
 
-| Preset | Kriterium | AP 0 (f) erster Treffer | gewählt | Kandidat Nr. | Treffer in der Suche |
+| Preset | Kriterium | erster Treffer der Messreihe (Punkt f) | gewählt | Kandidat Nr. | Treffer in der Suche |
 |---|---|---|---|---|---|
 | 1 Grenzfall (unabhängig, β = 1,15) | Nebendimension in der Haupt-Lösung überladen **und** die Reparatur (mit lokaler Suche) höchstens 1 % über S2 | 850002 (Kandidat 3) | **850002** | 3 | 850002, 850004, 850009, 850011, 850013 |
 | 2 Beide Grenzen gleich knapp (gegenläufig, β = 1,00) | Δ2 ≥ 3 % **und** S2 braucht mindestens ein Fahrzeug mehr als die Haupt-Lösung | 850000 (Kandidat 1) | **850000** | 1 | 850000, 850012, 850022, 850029, 850031 |
@@ -30,6 +30,6 @@ Kennzahlen der gewählten Instanzen (Haupt-Lösung = nur die Hauptdimension, S2 
 | 4 (Zufalls-Seed 850003) | 20, 3 | gleichlaufend, 1,15 | Masse | 0,00 % | 0,00 % | 1,43 % | 0 | 0,83 | 0,181 | 4 / 4 |
 | 5 (Zufalls-Seed 850004) | 20, 3 | gegenläufig, 1,15 | Masse | 4,05 % | 7,11 % | 19,20 % | 1 | -0,84 | 1,057 | 4 / 4 |
 
-Grenzen: Die Kennzahlen gelten für diese einzelnen Instanzen und sind kein Befund; die Befunde stehen in den Messreihen (Zellen mit je 8 Instanzen). Die Kriterien wurden vor der Suche festgelegt (AP 0, Teil 1); Δ2 ≥ 0 gilt durch den Warmstart der Haupt-Lösung aus S2. Preset 1 zeigt, dass die Reparatur mit lokaler Suche dieselben Kosten wie S2 erreichen kann; Preset 2 zeigt den entgegengesetzten Fall.
+Grenzen: Die Kennzahlen gelten für diese einzelnen Instanzen und sind kein Befund; die Befunde stehen in den Messreihen (Zellen mit je 8 Instanzen). Die Kriterien wurden vor der Suche festgelegt (vor den Läufen der zweiten Messreihe); Δ2 ≥ 0 gilt durch den Warmstart der Haupt-Lösung aus S2. Preset 1 zeigt, dass die Reparatur mit lokaler Suche dieselben Kosten wie S2 erreichen kann; Preset 2 zeigt den entgegengesetzten Fall.
 
 Festgehalten in `bdg_messreihe.PRESET_SEEDS = (850002, 850000, 850001, 850003, 850004)`.

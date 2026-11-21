@@ -60,12 +60,13 @@ def fig_auslastung(entry, main, titel):
 # ------------------------------------------------------------------------------------------------ Preis und Übergang
 
 def fig_d2_verteilung(hist, mittel, median):
-    """Verteilung des Preises Δ2 über die Instanzen des Hauptrasters (Klassen in Prozent): die Mehrheit liegt bei null, das Mittel täuscht (Median und Mittel im Titel)."""
+    """Verteilung des Preises Δ2 über die Instanzen des Hauptrasters (Klassen in Prozent), die drei Stufen von β (1,00; 1,25; 2,00) mit gleichem Gewicht zusammen: Median und Mittel stehen im Titel,
+    weil die Verteilung schief ist. Der Anteil der Instanzen bei null hängt an der Wahl der Stufen (bei β = 1,00 deutlich kleiner als bei 2,00)."""
     total = sum(h["n"] for h in hist)
     fig = go.Figure(go.Bar(x=[h["klasse"] for h in hist], y=[h["n"] / total * 100 for h in hist], marker_color=K.COLOR_MASS,
                            text=[f"{h['n']}" for h in hist], textposition="outside", cliponaxis=False,
                            hovertemplate="Δ2 %{x} %: %{y:.1f} % der Instanzen<extra></extra>"))
-    _fixed(fig, 320, title=dict(text=f"Preis Δ2 (Prozent der Kosten der Haupt-Lösung): Median {E.fpct(median)}, Mittel {E.fpct(mittel)}", font=dict(size=14)),
+    _fixed(fig, 320, title=dict(text=f"Preis Δ2 über die drei Stufen von β zusammen (Prozent der Kosten der Haupt-Lösung): Median {E.fpct(median)}, Mittel {E.fpct(mittel)}", font=dict(size=13)),
            yaxis=dict(title="Anteil der Instanzen (%)", range=[0, 75]), xaxis=dict(title="Δ2 in Prozent (Zahl über dem Balken: Instanzen)"))
     return fig
 
@@ -125,9 +126,16 @@ def fig_wege(steps):
     return fig
 
 
+def _zusammensetzung(t):
+    """Welche Mengenverteilungen die Gruppe bilden: „fast gleich 48“ oder „weit 21, schief 27“ (Instanzen)."""
+    teile = [f"{K.DIST_LABEL[d]} {t['verteilung'][d]}" for d in ("fast", "weit", "schief") if t["verteilung"].get(d)]
+    return ", ".join(teile)
+
+
 def fig_terzile(terzile):
-    """Streuung der Dichte (Standardabweichung von ln(Masse/Volumen) über die Kunden) in drei gleich großen Gruppen: Überlast und mittleres Δ2 bei β = 1,00."""
-    names = [f"{t['name']}<br>(Streuung {E.fz(t['sd_von'], 2)} bis {E.fz(t['sd_bis'], 2)})" for t in terzile]
+    """Streuung der Dichte (Standardabweichung von ln(Masse/Volumen) über die Kunden) in drei gleich großen Gruppen: Überlast und mittleres Δ2 bei β = 1,00. Die Gruppen sind zugleich
+    die Mengenverteilungen (unten „fast gleich“, darüber „weit“ und „schief“): die Beschriftung nennt die Zusammensetzung, die Aufstellung trennt die Streuung nicht von der Verteilung."""
+    names = [f"{t['name']}<br>(Streuung {E.fz(t['sd_von'], 2)} bis {E.fz(t['sd_bis'], 2)})<br>{_zusammensetzung(t)}" for t in terzile]
     fig = make_subplots(rows=1, cols=2, subplot_titles=("Instanzen mit überladener Nebendimension (%)", "Mittleres Δ2 (%)"))
     fig.add_trace(go.Bar(x=names, y=[t["ueber"] * 100 for t in terzile], marker_color=K.COLOR_BAD, text=[E.fshare(t["ueber"]) for t in terzile], textposition="outside",
                          cliponaxis=False, showlegend=False), row=1, col=1)
@@ -135,7 +143,7 @@ def fig_terzile(terzile):
                         cliponaxis=False, showlegend=False), row=1, col=2)
     fig.update_yaxes(range=[0, 120], row=1, col=1)
     fig.update_yaxes(range=[0, 6.5], row=1, col=2)
-    _fixed(fig, 340)
+    _fixed(fig, 380)
     return fig
 
 
@@ -145,8 +153,8 @@ def fig_kennzahlen(m3b):
     w = [E.kennzahl_anteile(m3b, nm)[0] * 100 for nm in names]
     i = [E.kennzahl_anteile(m3b, nm)[1] * 100 for nm in names]
     fig = go.Figure()
-    fig.add_trace(go.Bar(x=names, y=w, name="Rangwechsel", marker_color=K.COLOR_WARN, text=[E.fpct(v, 0) for v in w], textposition="outside", cliponaxis=False))
+    fig.add_trace(go.Bar(x=names, y=w, name="Rangwechsel (nach Kennzahl beste ≠ kostenbeste)", marker_color=K.COLOR_WARN, text=[E.fpct(v, 0) for v in w], textposition="outside", cliponaxis=False))
     fig.add_trace(go.Bar(x=names, y=i, name="beste Kennzahl kostet ≥ 1 % mehr", marker_color=K.COLOR_BAD, text=[E.fpct(v, 0) for v in i], textposition="outside", cliponaxis=False))
-    _fixed(fig, 320, title=dict(text="Wie oft führt eine Auslastungskennzahl zur falschen Lösung?", font=dict(size=14)), barmode="group", legend=dict(orientation="h", y=-0.15),
+    _fixed(fig, 320, title=dict(text="Wie oft weicht die nach einer Auslastungskennzahl beste Lösung von der kostenbesten ab?", font=dict(size=14)), barmode="group", legend=dict(orientation="h", y=-0.15),
            yaxis=dict(title="Anteil der Instanzen (%)", range=[0, 60]))
     return fig

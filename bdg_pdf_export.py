@@ -20,6 +20,25 @@ def clean(text: str) -> str:
     return text.encode("latin-1", "ignore").decode("latin-1")
 
 
+def zulaessig_text(rec, key):
+    """Zulässigkeit einer Lösung in BEIDEN Kapazitäten, aus den Überlasten je Tour (`ov`), nicht aus dem Prüfer, der die Haupt-Lösung nur in ihrer Dimension prüft."""
+    if E.zulaessig_beide(rec, key):
+        return "zulässig in beiden Kapazitäten"
+    return "nicht zulässig: " + E.ueberlast_text(rec, key).removeprefix("nein: ")
+
+
+def verfahren_zeilen(rec):
+    """Eine Zeile je berechnetem Verfahren (Kosten, Fahrzeuge, Distanz, Lücke zur Suche, Zulässigkeit in beiden Kapazitäten)."""
+    zeilen = []
+    for key, name in NAMES:
+        if key not in rec:
+            continue
+        e = rec[key]
+        gap = "" if key == "S2" else f", Lücke zur Suche {E.fpct(E.gap_to_s2(rec, key))}"
+        zeilen.append(f"{name}: Kosten {e['cost']}, {e['V']} Fahrzeuge, Distanz {E.fz(e['D'], 1)}{gap}; {zulaessig_text(rec, key)}.")
+    return zeilen
+
+
 def build_pdf(st, rec, quelle="") -> bytes:
     """`st`: Einstellungen (bdg_live.Settings); `rec`: Datensatz aus bdg_live.record (mit oder ohne Faustregeln); `quelle`: woher die Lösungen stammen."""
     pdf = FPDF()
@@ -35,15 +54,8 @@ def build_pdf(st, rec, quelle="") -> bytes:
     pdf.set_font("Helvetica", "B", 11)
     pdf.cell(0, 7, clean("Verfahren auf dieser Instanz"), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9)
-    for key, name in NAMES:
-        if key not in rec:
-            continue
-        e = rec[key]
-        gap = "" if key == "S2" else f", Lücke zur Suche {E.fpct(E.gap_to_s2(rec, key))}"
-        ok = "zulässig" if E.zulaessig(rec, key) else "nicht in beiden Kapazitäten zulässig"
-        if key == "haupt":
-            ok += f"; Nebendimension in {len(E.neben_ueber(rec))} Touren überladen"
-        pdf.multi_cell(0, 5, clean(f"{name}: Kosten {e['cost']}, {e['V']} Fahrzeuge, Distanz {E.fz(e['D'], 1)}{gap}; {ok}."), new_x="LMARGIN", new_y="NEXT")
+    for zeile in verfahren_zeilen(rec):
+        pdf.multi_cell(0, 5, clean(zeile), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1)
     pdf.set_font("Helvetica", "I", 8)
     pdf.multi_cell(0, 4, clean(f"Preis der zweiten Kapazität Delta2 = {E.fpct(E.d2_of(rec))} (Basis: Kosten der Haupt-Lösung; durch den Start der Haupt-Lösung aus S2 nie negativ)."),

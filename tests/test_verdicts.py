@@ -150,10 +150,15 @@ def test_verfahren_rows_nur_berechnete_verfahren_in_fester_reihenfolge():
 def test_verdict_instanz_mit_und_ohne_ueberlast():
     kind, text = E.verdict_instanz(_rec())
     assert kind == "warning" and "**1 von 3 Touren**" in text and "120 %" in text and "10,0 %" in text and "+1 Fahrzeuge" in text
+    rec = _rec(haupt_routes=[{"um": 0.9, "uv": 0.8}], s2_cost=1000)
+    rec["haupt"]["V"] = 4
+    kind, text = E.verdict_instanz(rec)
+    assert kind == "success" and "kostet hier nichts" in text and "Δ2 = 0,0 %" in text
+    # zulässige Haupt-Lösung, aber S2 fand eine teurere Lösung: Streuung der Suche, kein Preis der zweiten Kapazität (Aussagenprüfung B2)
     rec = _rec(haupt_routes=[{"um": 0.9, "uv": 0.8}])
     rec["haupt"]["V"] = 4
     kind, text = E.verdict_instanz(rec)
-    assert kind == "success" and "kostet hier nichts" in text
+    assert kind == "info" and "kostet hier nichts" not in text and "Streuung der Suche, kein Preis der zweiten Kapazität" in text and "10,0 %" in text
 
 
 def test_kennzahl_anteile_zaehlt_wechsel_und_irre_je_instanzen_ohne_gleichstand():
@@ -170,7 +175,9 @@ def _res():
     rand = dict(zelle, ueber=0.1, klasse={"m1": "nie", "m2": "dazwischen", "m4": "reicht", "m5": "reicht"})
     punkt = {"rho": "unabhaengig", "s": 0, "beta": 115, "n": 24, "ueber": 0.4583, "d2_mittel": 0.84, "d2_anteil_ge1": 0.33, "rep_luecke": 0.57, "fracht_luecke": 6.1}
     return {"hauptraster": {"zellen": [zelle]}, "depot_rand": {"zellen": [rand]}, "uebergang": {"punkte": [punkt]},
-            "mengenverteilungen": {"verteilungen": {"weit": {"je_rho_beta": {"unabhaengig|100": {"n": 16, "ueber": 1.0, "d2_mittel": 4.0, "d2_median": 3.0}}}}}}
+            "mengenverteilungen": {"verteilungen": {"weit": {"je_rho_beta": {"unabhaengig|100": {"n": 16, "ueber": 1.0, "d2_mittel": 4.0, "d2_median": 3.0, "d2_anteil_ge1": 0.9},
+                                                                                        "unabhaengig|200": {"n": 16, "ueber": 0.0, "d2_mittel": 0.0, "d2_median": 0.0, "d2_anteil_ge1": 0.0},
+                                                                                        "gleichlaufend|125": {"n": 16, "ueber": 0.2, "d2_mittel": 1.0, "d2_median": 0.5, "d2_anteil_ge1": 0.4}}}}}}
 
 
 def test_evidenz_zelle_gruppe_verteilung_und_keine():
@@ -185,6 +192,16 @@ def test_evidenz_zelle_gruppe_verteilung_und_keine():
     assert "Depot Mitte" in g_rand["hinweis"]
     v = E.evidenz(res, 40, 5, "unabhaengig", 100, 0, "mitte", "weit")
     assert v["art"] == "verteilung" and v["m"] == 16 and v["klasse"]["m1"] == "oft" and v["klasse"]["m4"] is None and v["rep_luecke"] is None
+    # Klasse des Preises auch für die Gruppen der Mengenverteilungen (Aussagenprüfung B1: vorher immer „dazwischen“)
+    assert v["klasse"]["m2"] == "relevant" and v["d2_ge1"] == 0.9
+    kind, text = E.verdict_preis(v)
+    assert kind == "warning" and "spürbar" in text and "4,0 %" in text and "dazwischen" not in text
+    v2 = E.evidenz(res, 40, 5, "unabhaengig", 200, 0, "mitte", "weit")
+    kind, text = E.verdict_preis(v2)
+    assert v2["klasse"]["m2"] == "nicht relevant" and kind == "success" and "kaum" in text and "0,0 %" in text
+    v3 = E.evidenz(res, 40, 5, "gleichlaufend", 125, 0, "mitte", "weit")
+    kind, text = E.verdict_preis(v3)
+    assert v3["klasse"]["m2"] == "dazwischen" and kind == "info" and "dazwischen" in text
     nichts = E.evidenz(res, 20, 3, "unabhaengig", 115, 5, "mitte", "std")
     assert nichts["art"] == "keine" and "keine Zelle und keine Gruppe" in nichts["hinweis"]
     nichts2 = E.evidenz(res, 20, 3, "unabhaengig", 115, 0, "mitte", "weit")
@@ -208,3 +225,12 @@ def test_evidenz_mit_den_echten_daten_findet_jede_zelle_des_rasters():
 
 def test_format_helfer():
     assert E.fz(1.2345, 2) == "1,23" and E.fpct(4.0) == "4,0 %" and E.fshare(0.625, 1) == "62,5 %" and E.beta_text(115) == "1,15" and E.beta_text(200) == "2,00"
+
+
+def test_vor_beta_stern_nennt_die_stufe_darunter():
+    punkte = [{"rho": "gegenlaeufig", "s": 0, "beta": 150, "n": 24, "ueber": 0.2083}, {"rho": "gegenlaeufig", "s": 0, "beta": 200, "n": 32, "ueber": 0.0},
+              {"rho": "gegenlaeufig", "s": 0, "beta": 140, "n": 24, "ueber": 0.29}, {"rho": "unabhaengig", "s": 0, "beta": 100, "n": 32, "ueber": 0.9}]
+    assert E.vor_beta_stern(punkte, "gegenlaeufig", 0, 200) == (150, 0.2083, 24)
+    assert E.vor_beta_stern(punkte, "gegenlaeufig", 0, 140) is None
+    assert E.vor_beta_stern(punkte, "gegenlaeufig", 0, None) is None
+    assert E.vor_beta_stern(punkte, "unabhaengig", 0, 100) is None

@@ -33,6 +33,8 @@ TOUREN = H["touren"]
 PUNKTE = RES["uebergang"]["punkte"]
 GRP_N = [p["n"] for p in PUNKTE]
 VERT = RES["mengenverteilungen"]
+FK = H["fahrzeuge_ueber_k"]
+RS = H["ampel"]["m1"]["anteile_je_stufe"]["Reserve s"]
 
 
 def klassen(a, key):
@@ -47,8 +49,10 @@ st.markdown(
     f"""
 Ein Fahrzeug ist durch **Masse** und **Volumen** begrenzt. Plant man nur mit einer der beiden Zahlen, kann die andere Grenze verletzt sein, oder es kostet nichts.
 Die Demo zeigt, womit der Preis in den Messreihen zusammenhängt: mit dem Verhältnis der beiden Lockerheiten (**β**), dem **Zusammenhang** von Masse und Volumen der Ware und, als Beschreibung ohne belegte Ursache, mit der **Streuung der Dichte**.
-In den vorgerechneten Messreihen ist der Preis, die zweite Kapazität zu ignorieren, schief verteilt: in {E.fshare(D2['anteil_null'])} der {D2['n']} Instanzen des Hauptrasters null,
-im Mittel {E.fpct(D2['mittel'])}, im Median {E.fpct(D2['median'])}, im größten Fall {E.fpct(D2['max'])} (Depot Mitte, 5 bis 25 Mengeneinheiten je Kunde, erzeugte Daten).
+In den vorgerechneten Messreihen ist der Preis, die zweite Kapazität zu ignorieren, schief verteilt: über die drei Stufen β = 1,00; 1,25 und 2,00 zusammen (gleiches Gewicht) in {E.fshare(D2['anteil_null'])} der {D2['n']} Instanzen
+des Hauptrasters null, im Mittel {E.fpct(D2['mittel'])}, im Median {E.fpct(D2['median'])}, im größten Fall {E.fpct(D2['max'])} (Depot Mitte, 5 bis 25 Mengeneinheiten je Kunde, erzeugte Daten). Der Anteil bei null hängt an der Wahl der Stufen:
+bei β = 1,00 liegt er bei {E.fshare(D2['anteil_null_bei_beta']['100'], 1)}, bei β = 2,00 bei {E.fshare(D2['anteil_null_bei_beta']['200'], 1)}. In allen gemessenen Instanzen ist die Hauptdimension die Masse (β ≥ 1): gemessen ist der Preis,
+das Volumen zu ignorieren, nicht der Preis, die Masse zu ignorieren.
 
 Weiter unten: die **Kernfragen** („Reicht eine Kapazität?“, „Was kostet die zweite?“, „Reparatur oder Suche?“, „Welche Kennzahl führt in die Irre?“) und die Expander
 **🔧 Wie wir das erreichen**, **Wie funktioniert diese Demo?** und **📐 Mathematische Formulierung**. Nachbarn: [Vektor-Packen](https://sebastianhanisch-vektor-packen-demo.streamlit.app/)
@@ -70,7 +74,8 @@ with st.sidebar:
                  help="Instanzgröße. Beide Größen rechnet die App live (Suche mit beiden Kapazitäten, Haupt-Lösung, Reparatur); die Faustregeln auf Knopfdruck. "
                       "Zeiten stehen unter der Hauptansicht, lokal gemessen, auf Streamlit Cloud nicht.")
     k = st.radio("Ladungen k", K.K_CHOICES, key="k_radio", horizontal=True,
-                 help="Wie viele Fahrzeuge die Gesamtmenge füllt (ohne Reserve): k = 3 heißt, drei Fahrzeuge reichen gerade, k = 5 fünf.")
+                 help=f"Die Summe der Massen füllt k Fahrzeuge (ohne Reserve) rechnerisch, ohne Verluste durch das Zuordnen der Kunden. In den Messreihen braucht die Suche mit beiden Kapazitäten bei Reserve 0 % "
+                      f"in {E.fshare(1 - FK['3']['hoechstens_k'] / FK['3']['n'])} (k = 3) bzw. {E.fshare(1 - FK['5']['hoechstens_k'] / FK['5']['n'])} (k = 5) der Instanzen mehr als k Fahrzeuge.")
     st.markdown("**Ware**")
     beta = st.select_slider("β: das Volumen ist β-mal so locker wie die Masse", options=list(K.BETA_STEPS), key="beta_select", format_func=E.beta_text,
                             help="Q_v wird aus β gebildet: bei β = 1,00 sind Masse und Volumen gleich knapp, bei β = 2,00 ist das Volumen doppelt so locker. β ≥ 1: die Masse ist die engere oder gleich enge "
@@ -80,7 +85,8 @@ with st.sidebar:
     dist = st.radio("Mengenverteilung", K.DIST_CHOICES, key="dist_radio", format_func=lambda x: K.DIST_LABEL[x],
                     help="; ".join(f"{K.DIST_LABEL[d]}: {K.DIST_HELP[d]}" for d in K.DIST_CHOICES) + " Außer „Standard“ sind nur Gruppen bei β ∈ {1,00; 1,25; 2,00}, Reserve 0 % und Depot Mitte gemessen.")
     s = st.radio("Reserve", K.RESERVE_CHOICES, key="reserve_radio", horizontal=True, format_func=lambda x: f"{x} %",
-                 help="Zuschlag auf die Kapazität beider Dimensionen. In der Messreihe trennt die Reserve die Zellen nicht.")
+                 help=f"Zuschlag auf die Kapazität beider Dimensionen. Die Reserve ändert den Anteil der Zellen mit häufiger Überlast kaum ({E.fshare(RS['0'], 1)} bei 0 %, {E.fshare(RS['5'], 1)} bei 5 %), "
+                      "verschiebt aber die Stufe von β, ab der die Überlast selten wird (Kernfrage 1).")
     depot = st.radio("Depot", K.DEPOT_CHOICES, key="depot_radio", horizontal=True, format_func=lambda x: K.DEPOT_LABEL[x],
                      help="Lage des Depots im 100 × 100-Gebiet (Mitte oder Rand). Das Depot beeinflusst die Höhe des Preises: in der Messreihe wechseln 15 von 72 Zellen die Klasse.")
     st.markdown("**Zufalls-Seed**")
@@ -169,7 +175,7 @@ d1, d2c, d3 = st.columns(3)
 d1.metric("Zellen „eine Kapazität reicht meist“ (nie überladen)", f"{klassen(m1, 'nie')} von {H['n_zellen']}", delta="Depot Mitte", delta_color="off")
 d2c.metric("Zellen „oft überladen“", f"{klassen(m1, 'oft')} von {H['n_zellen']}", delta="Depot Mitte", delta_color="off")
 d3.metric("Dazwischen", f"{klassen(m1, 'dazwischen')} von {H['n_zellen']}", delta="Depot Mitte", delta_color="off")
-st.caption(f"„Nie“ heißt: höchstens 10 % der 8 Instanzen einer Zelle überladen die zweite Grenze, „oft“: mindestens die Hälfte. Depot Rand ({len(RES['depot_rand']['zellen'])} Zellen): "
+st.caption(f"„Nie“ heißt: höchstens 10 % der 8 Instanzen einer Zelle überladen die zweite Grenze (bei 8 Instanzen also keine), „oft“: mindestens die Hälfte. Depot Rand ({len(RES['depot_rand']['zellen'])} Zellen): "
            f"{dr1.get('nie', 0)} nie, {dr1.get('oft', 0)} oft, {dr1.get('dazwischen', 0)} dazwischen. Die Schwellen sind gesetzt, nicht hergeleitet.")
 za, zb = st.columns(2)
 with za:
@@ -184,15 +190,27 @@ def _bs(b):
     return "nie im Raster" if b is None else E.beta_text(b)
 
 
+def _darunter(rho):
+    """Die gemessene Stufe unter β* mit ihrer Überlast: zwischen ihr und β* ist nichts gemessen."""
+    v = E.vor_beta_stern(PUNKTE, rho, S.s, bs[rho])
+    return "" if v is None else f" (bei β = {E.beta_text(v[0])} noch {E.fshare(v[1], 1)}; dazwischen ist nichts gemessen)"
+
+
 st.markdown(
     f"**Wo der Übergang liegt (Reserve {S.s} %, Gruppen mit n und k zusammengelegt, Depot Mitte, {min(GRP_N)} bis {max(GRP_N)} Instanzen je Punkt):** die Überlast der Nebendimension trifft ab "
-    f"β = {_bs(bs['gleichlaufend'])} bei gleichlaufender, β = {_bs(bs['unabhaengig'])} bei unabhängiger und β = {_bs(bs['gegenlaeufig'])} bei gegenläufiger Ware höchstens noch 10 % der Instanzen "
-    "und bei keiner größeren Stufe mehr. Bei gleichlaufender Ware (schwere Stücke sind groß) ist die zweite Grenze also früher unproblematisch, bei gegenläufiger später.")
+    f"β = {_bs(bs['gleichlaufend'])}{_darunter('gleichlaufend')} bei gleichlaufender, β = {_bs(bs['unabhaengig'])}{_darunter('unabhaengig')} bei unabhängiger und β = {_bs(bs['gegenlaeufig'])}{_darunter('gegenlaeufig')} "
+    "bei gegenläufiger Ware höchstens noch 10 % der Instanzen und bei keiner größeren Stufe mehr. Bei gleichlaufender Ware (schwere Stücke sind groß) ist die zweite Grenze also früher unproblematisch, bei gegenläufiger später.")
 tz = VERT["streuung_der_dichte"]["terzile"]
+hv = VERT["streuung_der_dichte"]["haelften_je_verteilung"]
 st.markdown(
-    f"**Deutung, nicht vorab festgelegt:** Ordnet man die {VERT['streuung_der_dichte']['n']} Instanzen der drei Mengenverteilungen und drei Zusammenhänge bei β = 1,00 nach der Streuung der Dichte "
+    f"**Beschreibung, nicht vorab festgelegt:** Ordnet man die {VERT['streuung_der_dichte']['n']} Instanzen der drei Mengenverteilungen und drei Zusammenhänge bei β = 1,00 nach der Streuung der Dichte "
     f"(Standardabweichung von ln(Masse/Volumen) über die Kunden), überladen im unteren Drittel {E.fshare(tz[0]['ueber'])}, im mittleren {E.fshare(tz[1]['ueber'])} und im oberen {E.fshare(tz[2]['ueber'])} "
-    "der Instanzen die zweite Grenze. Das ist eine Beschreibung aus Gruppen, die sich auch in Spanne und Granularität der Mengen unterscheiden, kein Beleg für eine Ursache.")
+    f"der Instanzen die zweite Grenze. Die Drittel sind aber im Kern die Gruppen selbst: das untere besteht ausschließlich aus der Verteilung „fast gleich“ ({tz[0]['verteilung']['fast']} von {tz[0]['n']}), "
+    f"das mittlere und das obere aus „weit“ und „schief“; zwischen dem mittleren und dem oberen trennt der Zusammenhang (gleichlaufend {tz[1]['zusammenhang']['gleichlaufend']} von {tz[1]['n']} im mittleren, "
+    f"gegenläufig {tz[2]['zusammenhang']['gegenlaeufig']} von {tz[2]['n']} im oberen). Innerhalb einer Verteilung ist der Unterschied zwischen niedriger und hoher Streuung klein: bei „weit“ überladen "
+    f"{E.fshare(hv['weit']['ueber_niedrig'], 1)} gegen {E.fshare(hv['weit']['ueber_hoch'], 1)}, bei „schief“ {E.fshare(hv['schief']['ueber_niedrig'], 1)} gegen {E.fshare(hv['schief']['ueber_hoch'], 1)}, "
+    f"bei „fast gleich“ {E.fshare(hv['fast']['ueber_niedrig'], 1)} gegen {E.fshare(hv['fast']['ueber_hoch'], 1)} (je {hv['weit']['n_je_haelfte']} Instanzen je Hälfte). Die Aufstellung unterscheidet die Gruppen; "
+    "sie trennt die Streuung nicht von Verteilung und Zusammenhang und ist kein Beleg für eine Ursache.")
 m1b = H["m1b"]
 st.markdown(
     f"**Kontrolle auf Tour-Ebene:** Teilt man die {m1b['touren']} Touren der Hauptdimension mit Auslastung von mindestens 0,95 und mindestens zwei Kunden nach der Streuung der Dichte in zwei Hälften, "
@@ -209,7 +227,7 @@ kind, text = E.verdict_preis(EV)
 getattr(st, kind)(text)
 m2 = H["ampel"]["m2"]
 e1, e2, e3, e4 = st.columns(4)
-e1.metric("Mittel Δ2", E.fpct(D2["mittel"]), delta="alle 576 Instanzen, Depot Mitte", delta_color="off")
+e1.metric("Mittel Δ2", E.fpct(D2["mittel"]), delta="alle 576 Instanzen, drei Stufen von β, Depot Mitte", delta_color="off")
 e2.metric("Median Δ2", E.fpct(D2["median"]), delta=f"in {E.fshare(D2['anteil_null'])} der Instanzen null", delta_color="off")
 e3.metric("Instanzen mit Δ2 ≥ 5 %", E.fshare(D2["anteil_ge5"]), delta=f"≥ 1 %: {E.fshare(D2['anteil_ge1'])}", delta_color="off")
 e4.metric("Größter Wert", E.fpct(D2["max"]), delta="eine Instanz", delta_color="off")
@@ -220,19 +238,21 @@ with pb:
     st.plotly_chart(V.fig_uebergang(PUNKTE, S.s, S.beta, "d2_mittel"), width="stretch", key="uebergang_d2")
 mb = D2["mittel_bei_beta"]
 st.caption(f"Zellen im Hauptraster: {klassen(m2, 'relevant')} „spürbar“, {klassen(m2, 'nicht relevant')} „kaum“, {klassen(m2, 'dazwischen')} dazwischen (Depot Mitte, je 8 Instanzen). Mittleres Δ2 bei β = 1,00: "
-           f"{E.fpct(mb['100'])}, bei 1,25: {E.fpct(mb['125'])}, bei 2,00: {E.fpct(mb['200'])}. Basis von Δ2 sind die Kosten der Haupt-Lösung; sie startet aus der Lösung von S2 und ist deshalb nie teurer: "
-           "Δ2 ≥ 0 ist Bauart, kein Befund. Beide Lösungen sind Näherungen (Reiter „Messreihe“: Güte der Suche).")
+           f"{E.fpct(mb['100'])}, bei 1,25: {E.fpct(mb['125'])}, bei 2,00: {E.fpct(mb['200'])}; der Anteil der Instanzen mit Δ2 = 0 liegt dort bei {E.fshare(D2['anteil_null_bei_beta']['100'], 1)}, "
+           f"{E.fshare(D2['anteil_null_bei_beta']['125'], 1)} und {E.fshare(D2['anteil_null_bei_beta']['200'], 1)}: die {E.fshare(D2['anteil_null'], 1)} über die drei Stufen zusammen sind eine Folge der Stufenwahl. "
+           "Basis von Δ2 sind die Kosten der Haupt-Lösung; sie startet aus der besseren von Savings-Lösung und S2-Lösung und ist deshalb nie teurer: Δ2 ≥ 0 ist Bauart, kein Befund. "
+           "Beide Lösungen sind Näherungen (Reiter „Messreihe“: Güte der Suche).")
 tz_a, tz_b = st.columns(2)
 with tz_a:
     st.plotly_chart(V.fig_terzile(tz), width="stretch", key="terzile")
 with tz_b:
     rows = []
     ref = VERT["referenz_std"]
-    rows.append({"Mengenverteilung": "Standard (5 bis 25)", "Instanzen": ref["n"], "Überlast bei β = 1,00": E.fshare(ref["ueber100"]), "bei β = 2,00": E.fshare(ref["ueber200"]),
+    rows.append({"Mengenverteilung": "Standard (5 bis 25)", "Instanzen (alle β)": ref["n"], "Instanzen bei β = 1,00": ref["n100"], "Überlast bei β = 1,00": E.fshare(ref["ueber100"]), "bei β = 2,00": E.fshare(ref["ueber200"]),
                  "Δ2 bei β = 1,00 (Mittel)": E.fpct(ref["mittel_d2_100"]), "Median Δ2 (alle β)": E.fpct(ref["median_d2"])})
     for d in ("weit", "schief", "fast"):
         v = VERT["verteilungen"][d]
-        rows.append({"Mengenverteilung": K.DIST_LABEL[d] + {"weit": " (1 bis 40)", "schief": " (80 % 3 bis 10, 20 % 25 bis 45)", "fast": " (14 bis 16)"}[d], "Instanzen": v["n"],
+        rows.append({"Mengenverteilung": K.DIST_LABEL[d] + {"weit": " (1 bis 40)", "schief": " (80 % 3 bis 10, 20 % 25 bis 45)", "fast": " (14 bis 16)"}[d], "Instanzen (alle β)": v["n"], "Instanzen bei β = 1,00": v["n100"],
                      "Überlast bei β = 1,00": E.fshare(v["ueber100"]), "bei β = 2,00": E.fshare(v["ueber200"]), "Δ2 bei β = 1,00 (Mittel)": E.fpct(v["mittel_d2_100"]),
                      "Median Δ2 (alle β)": E.fpct(v["median_d2"])})
     st.markdown("**Andere Mengenverteilungen** (nur 20 Kunden mit 3 und 40 Kunden mit 5 Ladungen, Depot Mitte, Reserve 0 %, β ∈ {1,00; 1,25; 2,00}):")
@@ -241,8 +261,8 @@ st.caption("Bei „fast gleich“ liegen alle Kunden bei 14 bis 16 Mengeneinheit
            f"Über alle β ist Δ2 bei „weit“ in {E.fshare(VERT['verteilungen']['weit']['d2']['anteil_null'], 1)} der Instanzen null (Median {E.fpct(VERT['verteilungen']['weit']['d2']['median'], 2)}), "
            f"bei „schief“ nur in {E.fshare(VERT['verteilungen']['schief']['d2']['anteil_null'], 1)} (Median {E.fpct(VERT['verteilungen']['schief']['d2']['median'], 2)}), "
            f"bei „fast gleich“ in {E.fshare(VERT['verteilungen']['fast']['d2']['anteil_null'], 1)} (größter Wert {E.fpct(VERT['verteilungen']['fast']['d2']['max'], 2)}). "
-           f"„Der Preis ist meist null und manchmal groß“ gilt also im Standard ({E.fshare(D2['anteil_null'], 1)} null im Hauptraster) und bei „weit“, bei „schief“ nicht und bei „fast gleich“ nur klein, "
-           "nicht für jede Mengenverteilung.")
+           f"„Meist null und manchmal groß“ gilt im Standard erst ab β = 1,25 (bei β = 1,00 ist Δ2 nur in {E.fshare(D2['anteil_null_bei_beta']['100'], 1)} der Instanzen null) und über alle β bei „weit“, "
+           "bei „schief“ nicht und bei „fast gleich“ nur klein: nicht für jede Mengenverteilung und nicht für jedes β.")
 
 # --- Kernfrage 3 ---------------------------------------------------------------------------------------------------------------------------
 
@@ -274,8 +294,8 @@ st.caption(f"Lücke = (Kosten des Verfahrens − Kosten von S2) / Kosten von S2.
            f"{E.fpct(rp['lokal_mittel'], 2)} über S2 (Median {E.fpct(rp['lokal_median'], 2)}, roh im Mittel {E.fpct(rp['roh_mittel'], 2)}); in {rp['haupt_schon_zulaessig']} Instanzen ist die Haupt-Lösung schon zulässig. "
            f"Die Faustregel „größte normierte Last“ liegt im Mittel {E.fpct(fr['mehrkosten_mittel'], 2)} über S2 (Median {E.fpct(fr['mehrkosten_median'], 2)}); sie braucht in {fr['mehr_fahrzeuge']} Instanzen mehr Fahrzeuge. "
            f"Die „halbe Summe“ ist nur in {fr['summe_zulaessig']} von {H['n_instanzen']} Instanzen zulässig. In {rp['billiger_als_s2_lokal']} (Reparatur) bzw. {fr['billiger_als_s2']} (Faustregel) Instanzen ist das Verfahren billiger als S2: "
-           "die Suche ist nicht optimal. Die Verfahren hatten nicht denselben Rechenaufwand (die Reparatur startet aus der Haupt-Lösung, S2 und die Faustregeln starten kalt), eine Rangfolge ist das nicht. "
-           "Der Praxisbegriff „frachtpflichtiges Gewicht“ (das größere von Gewicht und volumetrischem Gewicht) ist verwandt; die Faustregel hier normiert je Kunde und begrenzt die Summe.")
+           "dort war S2 nicht optimal (die Suche ist nicht exakt). Die Verfahren hatten nicht denselben Rechenaufwand (die Reparatur startet aus der Haupt-Lösung, S2 und die Faustregeln starten kalt), eine Rangfolge ist das nicht. "
+           "Der Praxisbegriff „frachtpflichtiges Gewicht“ (das größere von Gewicht und volumetrischem Gewicht, so in der Luftfracht) ist nicht dasselbe; die Faustregel hier normiert je Kunde und begrenzt die Summe.")
 
 # --- Kernfrage 4 ---------------------------------------------------------------------------------------------------------------------------
 
@@ -284,8 +304,12 @@ m3b = H["m3b"]
 w_b, i_b = E.kennzahl_anteile(m3b, "bindende Auslastung")
 w_m, i_m = E.kennzahl_anteile(m3b, "Masse-Füllgrad")
 w_v, i_v = E.kennzahl_anteile(m3b, "Volumen-Füllgrad")
-st.info(f"Wer Lösungen nach einer Auslastungszahl wählt, wählt nicht immer die billigste: nach der mittleren bindenden Auslastung in {E.fshare(w_b)} der Instanzen, nach dem Masse-Füllgrad in {E.fshare(w_m)}, "
-        f"nach dem Volumen-Füllgrad in {E.fshare(w_v)} (Rangwechsel); die nach der Kennzahl beste Lösung kostet dabei in {E.fshare(i_b)}, {E.fshare(i_m)} bzw. {E.fshare(i_v)} der Instanzen mindestens 1 % mehr als die kostenbeste.", icon="📊")
+N_ALL = H["n_instanzen"]
+st.info(f"Wer Lösungen nach einer Auslastungszahl wählt, wählt nicht immer die billigste. Bezugsgröße sind die Instanzen, in denen sich die drei Lösungen in Kosten und Kennzahl unterscheiden "
+        f"({m3b['bindende Auslastung']['n']} bei der bindenden Auslastung, {m3b['Masse-Füllgrad']['n']} beim Masse-Füllgrad, {m3b['Volumen-Füllgrad']['n']} beim Volumen-Füllgrad von {N_ALL}): "
+        f"nach der mittleren bindenden Auslastung ist die beste Lösung in {E.fshare(w_b)} dieser Instanzen nicht die kostenbeste ({E.fshare(m3b['bindende Auslastung']['wechsel'] / N_ALL)} aller {N_ALL}), "
+        f"nach dem Masse-Füllgrad in {E.fshare(w_m)}, nach dem Volumen-Füllgrad in {E.fshare(w_v)} (Rangwechsel); sie kostet dabei in {E.fshare(i_b)}, {E.fshare(i_m)} bzw. {E.fshare(i_v)} dieser Instanzen "
+        "mindestens 1 % mehr als die kostenbeste.", icon="📊")
 st.plotly_chart(V.fig_kennzahlen(m3b), width="stretch", key="kennzahlen")
 st.caption(f"Zähleinheit: Instanzen des Hauptrasters ohne Gleichstand ({m3b['bindende Auslastung']['n']} bei der bindenden Auslastung, {m3b['Masse-Füllgrad']['n']} beim Masse-Füllgrad, {m3b['Volumen-Füllgrad']['n']} beim Volumen-Füllgrad); "
            "verglichen werden drei Lösungen (S2, Reparatur mit lokaler Suche, Faustregel „größte normierte Last“). Die Füllgrade hängen an der Fahrzeugzahl: mehr Fahrzeuge senken den Füllgrad, ohne dass das schlechter sein muss. "
@@ -308,7 +332,10 @@ with st.expander("🔧 Wie wir das erreichen – Hauptdimension, Reparatur, Faus
             for lvl, share in vals.items():
                 rows.append({"Faktor": fac, "Stufe": E.beta_text(int(lvl)) if fac == "β" else (K.RHO_LABEL.get(lvl, lvl)), "Anteil „oft“": E.fshare(share)})
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
-        st.caption(f"Trennender Faktor der Kernfrage 1: {', '.join(m1['trennend'])}. Die Ampel der Frage ist wegen der Kontrolle auf Tour-Ebene nur gelb (die Zellen trennen, die Rolle der Dichte-Streuung je Tour ist nur schwach belegt).")
+        ur = H["ueber_je_rho_beta"]
+        st.caption(f"Über alle Stufen gemittelt trennt nur {', '.join(m1['trennend'])} im Sinne dieser Definition. Bei gegebenem β hängt die Überlast auch vom Zusammenhang ab: bei β = 1,25 überladen "
+                   f"{E.fshare(ur['gleichlaufend|125']['ueber'], 1)}, {E.fshare(ur['unabhaengig|125']['ueber'], 1)} und {E.fshare(ur['gegenlaeufig|125']['ueber'], 1)} der je {ur['gleichlaufend|125']['n']} Instanzen "
+                   "bei gleichlaufender, unabhängiger und gegenläufiger Ware. Die Kontrolle auf Tour-Ebene (Kernfrage 1) ist nicht erfüllt: die Rolle der Dichte-Streuung je Tour ist nur schwach belegt.")
         st.markdown("**Preis und Reparatur je Zelle des gewählten Zusammenhangs und der Reserve** (Depot " + K.DEPOT_LABEL[S.depot] + ", je 8 Instanzen):")
         zz = [c for c in zellen if c["rho"] == S.rho and c["s"] == S.s]
         st.dataframe(pd.DataFrame([{"n": c["n"], "k": c["k"], "β": E.beta_text(c["beta"]), "Überlast": E.fshare(c["ueber"]), "Δ2 Mittel": E.fpct(c["d2_mittel"]), "Δ2 Median": E.fpct(c["d2_median"]),
@@ -325,35 +352,41 @@ with st.expander("🔧 Wie wir das erreichen – Hauptdimension, Reparatur, Faus
     with tab_d:
         dr = RES["depot_rand"]
         st.markdown(f"**Depot Rand gegen Depot Mitte** (je {dr['m2_klassen']['relevant'] + dr['m2_klassen']['nicht relevant'] + dr['m2_klassen']['dazwischen']} Zellen): mittleres Δ2 {E.fpct(dr['d2_rand'], 2)} am Rand gegen {E.fpct(dr['d2_mitte'], 2)} in der Mitte; "
-                    f"{dr['wechsel_m2']} Zellen wechseln die Klasse des Preises (Ampel der Kontrolle: {dr['ampel_g'].lower()}). Der Preis hängt also am Depot, in einem Teil der Zellen.")
+                    f"{dr['wechsel_m2']} Zellen wechseln die Klasse des Preises (Schwelle der Messreihe: höchstens 12 von 72). Der Preis hängt also am Depot, in einem Teil der Zellen.")
         st.dataframe(pd.DataFrame([{"n": w["zelle"][0], "k": w["zelle"][1], "Zusammenhang": K.RHO_LABEL[w["zelle"][2]], "β": E.beta_text(w["zelle"][3]), "Reserve": f"{w['zelle'][4]} %",
                                     "Klasse Mitte": w["mitte"], "Klasse Rand": w["rand"]} for w in dr["wechsel_liste"]]), hide_index=True, width="stretch")
-        st.markdown("**Fixkosten je Fahrzeug** (Hauptraster mit 12 Zellen je Stufe, 96 Instanzen; 5, 25 und 100 Längeneinheiten):")
+        st.markdown("**Fixkosten je Fahrzeug** (nur Zellen mit 3 Ladungen, Reserve 0 % und β = 1,00 oder 1,25: 12 Zellen je Stufe, 96 Instanzen, dieselben Zufalls-Seeds; 5, 25 und 100 Längeneinheiten):")
         fx = RES["fixkosten"]["je_fixkosten"]
         st.dataframe(pd.DataFrame([{"Fixkosten": E.fz(int(f) / 10, 0) + " Längeneinheiten", "Mittel Δ2 bei β = 1,00": E.fpct(fx[f]["m100"], 2), "bei β = 1,25": E.fpct(fx[f]["m125"], 2),
                                     "Zellen „spürbar“": f"{fx[f]['klassen'].get('relevant', 0)} von {fx[f]['zellen']}", "Klassenwechsel gegen 25 Längeneinheiten": ("–" if f == "250" else f"{fx[f]['wechsel']} von {fx[f]['zellen']}")}
                                    for f in ("50", "250", "1000")]), hide_index=True, width="stretch")
-        st.caption("Die Fixkosten sind kein Regler: das Hauptraster rechnet mit 25 Längeneinheiten je Fahrzeug. In den drei gemessenen Stufen ist der Preis bei höheren Fixkosten größer (Deutung, nicht gemessen: jedes zusätzliche Fahrzeug wird teurer); "
-                   "von den 12 Zellen wechseln bei 5 und bei 100 Längeneinheiten einige die Klasse (Spalte rechts).")
+        st.caption(f"Die Fixkosten sind kein Regler: das Hauptraster rechnet mit 25 Längeneinheiten je Fahrzeug. In den drei gemessenen Stufen ist der Preis bei höheren Fixkosten größer (Deutung, nicht gemessen: jedes zusätzliche "
+                   f"Fahrzeug wird teurer). Der Wert für 25 Längeneinheiten bei β = 1,00 ({E.fpct(fx['250']['m100'], 2)}) ist das Mittel dieser Teilmenge, nicht das des Hauptrasters ({E.fpct(mb['100'], 2)}). "
+                   "Für 5 Ladungen, Reserve 5 % und andere Mengenverteilungen sind die Fixkosten nicht gemessen. Von den 12 Zellen wechseln bei 5 und bei 100 Längeneinheiten einige die Klasse (Spalte rechts).")
     with tab_m:
         r_ = RES["raster"]
         st.markdown(f"**Raster:** n ∈ {{{', '.join(str(x) for x in r_['n'])}}}, k ∈ {{{', '.join(str(x) for x in r_['k'])}}}, drei Zusammenhänge, β ∈ {{{', '.join(E.beta_text(b) for b in r_['beta'])}}}, "
                     f"Reserve ∈ {{{', '.join(str(x) for x in r_['reserve'])}}} %, {r_['instanzen_je_zelle']} Instanzen je Zelle ({H['n_zellen']} Zellen, {H['n_instanzen']} Instanzen je Depot), Fixkosten {r_['fixkosten']}, "
                     f"{r_['iterationen']} Iterationen der Suche; feines β-Raster mit zehn Stufen als Gruppen; Zufalls-Seeds ab 800000.")
         m6, c2o, k2, n40 = RES["orakel_m6"], RES["orakel_c2"], RES["suche_k2"], RES["suche_n40"]
-        st.markdown(f"**Kontrolle der Suche gegen das exakte Verfahren** (10 und 12 Kunden): {m6['n']} Instanzen (erste Messreihe) mit mittlerer Lücke der Suche mit beiden Kapazitäten {E.fpct(m6['luecke_s2_mittel'], 3)} "
-                    f"(größte {E.fpct(m6['luecke_s2_max'], 2)}, {m6['luecke_gt0']} Instanzen über null) und {c2o['n']} Instanzen (zweite Messreihe) mit {E.fpct(c2o['luecke_s2_mittel'], 3)} (größte {E.fpct(c2o['luecke_s2_max'], 2)}); "
-                    f"unter dem Optimum liegt die Suche in {m6['unter_orakel']} und {c2o['unter_orakel']} Instanzen. Gilt nur bis 12 Kunden.")
+        luecken = sorted(m6["luecken_ueber_null"] + c2o["luecken_ueber_null"])
+        n_or = m6["n"] + c2o["n"]
+        st.markdown(f"**Kontrolle der Suche gegen das exakte Verfahren** (nur bis 12 Kunden; Depot Mitte; β = 1,00 und 2,00; Mengen 5 bis 25): erste Reihe {m6['n']} Instanzen mit {m6['k']} Ladungen und Reserve {m6['reserve']} %, "
+                    f"zweite Reihe {c2o['n']} Instanzen mit {c2o['k']} Ladungen und Reserve {c2o['reserve']} %. Die Suche mit beiden Kapazitäten trifft das Optimum in {m6['bei_optimum'] + c2o['bei_optimum']} von {n_or} Instanzen; "
+                    f"in den {len(luecken)} anderen (alle mit {', '.join(str(x) for x in sorted(set(m6['luecken_ueber_null_n_kunden'] + c2o['luecken_ueber_null_n_kunden'])))} Kunden) liegt sie {E.fpct(luecken[0], 2)} bis {E.fpct(luecken[-1], 2)} darüber "
+                    f"({', '.join(E.fpct(x, 2) for x in luecken)}), nie darunter ({m6['unter_orakel']} und {c2o['unter_orakel']} Instanzen unter dem Optimum). Mittlere Lücke {E.fpct(m6['luecke_s2_mittel'], 3)} (erste Reihe) "
+                    f"und {E.fpct(c2o['luecke_s2_mittel'], 3)} (zweite Reihe). Das gilt nur für diese Kombinationen; bei 20 und 40 Kunden gibt es kein exaktes Verfahren.")
         st.markdown(f"**Wie stark hängen die Kosten der Suche bei 40 Kunden am Budget und am Start?** Ein fünffach längerer Lauf mit Start aus der kürzeren Suche senkt die Kosten von S2 bei k = 3 im Mittel um "
                     f"{E.fpct(k2['verbesserung_s2'], 2)} (größte {E.fpct(k2['verbesserung_s2_max'], 2)}, {k2['n']} Instanzen, erste Messreihe) und bei k = 5 um {E.fpct(n40['verbesserung_s2'], 2)} "
                     f"(größte {E.fpct(n40['verbesserung_s2_max'], 2)}, {n40['ueber_0_5']} von {n40['n_k5']} Instanzen um mehr als 0,5 %; {n40['klassenwechsel']} von {n40['zellen']} Zellen wechseln die Klasse des Preises, zweite Messreihe). "
-                    f"Ein kalt gestarteter Lauf mit gleichem Budget lag in {n40['lauf_c_n']} Instanzen im Mittel {E.fpct(n40['lauf_c_abweichung_mittel'], 2)} neben dem langen Lauf und unterbot ihn in {n40['lauf_c_besser']} Instanz "
-                    f"(um {E.fpct(n40['lauf_c_beste_ersparnis'], 2)}). Die Kosten bei 40 Kunden sind deshalb Obergrenzen der Kosten des Optimums, kein garantierter Wert.")
+                    f"Ein kalt gestarteter Lauf mit gleichem Budget ({n40['lauf_c_n']} Instanzen, je {n40['lauf_c_k']['3']} mit k = 3 und k = 5) lag in {n40['lauf_c_gleich']} genau auf dem langen Lauf, in {n40['lauf_c_besser']} um "
+                    f"{E.fpct(n40['lauf_c_beste_ersparnis'], 2)} darunter und in {n40['lauf_c_schlechter']} um {E.fpct(n40['lauf_c_schlechter_max'], 2)} darüber; der mittlere Abstand von {E.fpct(n40['lauf_c_abweichung_mittel'], 2)} "
+                    "besteht aus diesen beiden Instanzen. Die Kosten bei 40 Kunden sind deshalb Obergrenzen der Kosten des Optimums, kein garantierter Wert.")
         pl, rz = RES["plattform"], RES["rechenzeit"]["iters"]["1000"]
-        st.markdown(f"**Plattform:** Windows (Python {pl['windows_python']}) und Linux (Python {pl['linux_python']}) liefern bei {pl['identisch']} von {pl['n']} Instanzen identische Lösungen. "
+        st.markdown(f"**Plattform:** Windows (Python {pl['windows_python']}) und Linux (Python {pl['linux_python']}) liefern bei {pl['identisch']} von {pl['n']} Instanzen identische Lösungen (n = 20 und 40, β = 1,00 und 1,25; Linux unter WSL2 auf demselben Rechner wie Windows, andere Hardware nicht geprüft). "
                     f"**Rechenzeit** (lokal, ein Prozess; auf Streamlit Cloud nicht gemessen): Prozesszeit der Live-Rechnung bei 40 Kunden im Mittel {E.fz(rz['cpu40_mittel'], 1)} s (höchstens {E.fz(rz['cpu40_max'], 1)} s), "
-                    f"Wanduhr {E.fz(rz['wand40_mittel'], 1)} s im Mittel; bei 20 Kunden Prozesszeit im Mittel {E.fz(rz['cpu20_mittel'], 1)} s. "
-                    f"Der Rechner war bei den Messungen teils ausgelastet (größter Wanduhrwert über alle Instanzen {E.fz(rz['wand_max_alle'], 1)} s).")
+                    f"Wanduhr {E.fz(rz['wand40_mittel'], 1)} s im Mittel; bei 20 Kunden Prozesszeit im Mittel {E.fz(rz['cpu20_mittel'], 1)} s, Wanduhr {E.fz(rz['wand20_mittel'], 1)} s im Mittel. "
+                    f"Der Rechner war bei den Messungen teils ausgelastet (größter Wanduhrwert über alle Instanzen {E.fz(rz['wand_max_alle'], 1)} s): unter Last dauerte dieselbe Rechnung bei 20 Kunden deutlich länger als bei freiem Prozessor.")
         st.caption(f"Prüfer-Fehler in der Messreihe: {len(H['pruefer_fehler'])} im Hauptraster. Nullspalten-Wache: " + (", ".join(H["nullspalten"]) if H["nullspalten"] else "keine") + ".")
 
 with st.expander("Wie funktioniert diese Demo?"):

@@ -113,7 +113,7 @@ def aktives_preset(values=None):
 def sidebar_presets():
     """🎯 Schnellstart: erster Block der Seitenleiste; das aktive Preset ist hervorgehoben."""
     st.header("🎯 Schnellstart")
-    st.caption("Ein Beispielszenario laden (Zelle der Messreihe und Instanz nach einem festgelegten Kriterium):")
+    st.caption("Ein Beispielszenario laden (Zelle der Messreihe und Instanz nach einem festgelegten Kriterium; die Lösungen aller fünf Presets sind gespeichert und erscheinen sofort):")
     active = aktives_preset()
     for name in C.PRESETS:
         st.button(name, width="stretch", on_click=apply_preset, args=(name,), help=C.PRESET_HELP.get(name, ""), key=f"preset_{name}",

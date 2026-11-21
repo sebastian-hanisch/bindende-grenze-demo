@@ -67,7 +67,16 @@ def test_claim_reicht_zellenklassen():
     assert all((c["klasse"]["m1"] == "nie") == (c["ueber"] <= K.M1_NIE) and (c["klasse"]["m1"] == "oft") == (c["ueber"] >= K.M1_OFT) for c in Z)
     je_beta = {b: mittel(1.0 if c["klasse"]["m1"] == "oft" else 0.0 for c in Z if c["beta"] == b) for b in (100, 125, 200)}
     assert [E.fshare(je_beta[b]) for b in (100, 125, 200)] == ["100 %", "21 %", "0 %"] and H["ampel"]["m1"]["trennend"] == ["β"]
-    enthalten("Trennend (auf einer Stufe „oft“ in mindestens 60 % der Zellen, auf einer anderen in höchstens 20 %) ist nur β: „oft“ in 100 % der Zellen bei β = 1,00, in 21 % bei β = 1,25 und in 0 % bei β = 2,00")
+    enthalten("Trennend (auf einer Stufe „oft“ in mindestens 60 % der Zellen, auf einer anderen in höchstens 20 %) ist über alle anderen Stufen gemittelt nur β: „oft“ in 100 % der Zellen bei β = 1,00, in 21 % bei β = 1,25 und in 0 % bei β = 2,00",
+              "höchstens 10 % der Instanzen überladen die zweite Grenze, bei 8 Instanzen also keine")
+    # Bei gegebenem β hängt die Überlast auch vom Zusammenhang ab (aus den Zellen nachgerechnet, je 64 Instanzen)
+    ur = {rho: mittel(c["ueber"] for c in Z if c["beta"] == 125 and c["rho"] == rho) for rho in ("gleichlaufend", "unabhaengig", "gegenlaeufig")}
+    assert [E.fshare(ur[r], 1) for r in ("gleichlaufend", "unabhaengig", "gegenlaeufig")] == ["0,0 %", "15,6 %", "48,4 %"]
+    enthalten("bei β = 1,25 überladen 0,0 %, 15,6 % und 48,4 % der je 64 Instanzen bei gleichlaufender, unabhängiger und gegenläufiger Ware")
+    rs = H["ampel"]["m1"]["anteile_je_stufe"]["Reserve s"]
+    assert (E.fshare(rs["0"], 1), E.fshare(rs["5"], 1)) == ("41,7 %", "38,9 %")
+    enthalten("Die Reserve ändert den Anteil der „oft“-Zellen kaum (41,7 % bei 0 %, 38,9 % bei 5 %)")
+    assert "Bei gegebenem β hängt die Überlast auch vom Zusammenhang ab" in APP and "verschiebt aber die Stufe von β" in APP
 
 
 def test_claim_reicht_beta_und_m1b():
@@ -88,6 +97,10 @@ def test_claim_uebergang_beta_stern():
     assert sum(verletzungen.values()) == 1 and verletzungen["unabhaengig|0"] == 1
     enthalten("bei Reserve 0 % trifft die Überlast ab β = 1,10 (gleichlaufend), 1,25 (unabhängig) und 2,00 (gegenläufig) höchstens noch 10 % der Instanzen und bei keiner größeren Stufe mehr",
               "bei Reserve 5 % ab 1,10, 1,30 und 1,50", "Eine Monotonieverletzung bei unabhängiger Ware und Reserve 0 %")
+    # die Stufe unter β* (zwischen ihr und β* ist nichts gemessen)
+    assert E.vor_beta_stern(RES["uebergang"]["punkte"], "gegenlaeufig", 0, 200) == (150, 0.2083, 24)
+    enthalten("Bei gegenläufiger Ware und Reserve 0 % sind es bei β = 1,50 noch 20,8 %; zwischen 1,50 und 2,00 ist nichts gemessen")
+    assert "dazwischen ist nichts gemessen" in APP
     assert [E.beta_text(b) for b in (110, 125, 200, 130, 150)] == ["1,10", "1,25", "2,00", "1,30", "1,50"]
 
 
@@ -103,6 +116,11 @@ def test_claim_preis_verteilung():
     assert abs(sum(1 for x in d2 if x < 1e-9) / 576 - D["anteil_null"]) < 1e-3 and abs(sum(1 for x in d2 if x >= 1.0) / 576 - D["anteil_ge1"]) < 1e-3 and abs(sum(1 for x in d2 if x >= 5.0) / 576 - D["anteil_ge5"]) < 1e-3
     enthalten(f"in {E.fshare(D['anteil_null'], 1)} der Instanzen null", f"im Mittel {E.fpct(D['mittel'], 2)}", f"im Median {E.fpct(D['median'], 2)}", f"im größten Fall {E.fpct(D['max'], 2)}",
               f"mindestens 1 % in {E.fshare(D['anteil_ge1'], 1)}", f"mindestens 5 % in {E.fshare(D['anteil_ge5'], 1)}")
+    # der Anteil bei null hängt an der Wahl der β-Stufen (Aussagenprüfung B6): je Stufe aus den Zellen nachgerechnet
+    nb = {b: sum(1 for c in Z if c["beta"] == b for x in c["d2_je_instanz"] if abs(x) < 1e-9) / sum(len(c["d2_je_instanz"]) for c in Z if c["beta"] == b) for b in (100, 125, 200)}
+    assert [E.fshare(nb[b], 1) for b in (100, 125, 200)] == ["11,5 %", "74,0 %", "95,8 %"]
+    enthalten("die drei Stufen β = 1,00; 1,25 und 2,00 mit gleichem Gewicht", "Die 60,4 % sind eine Folge der Stufenwahl: Δ2 ist bei β = 1,00 in 11,5 % der Instanzen null (Median 2,82 %), bei 1,25 in 74,0 % und bei 2,00 in 95,8 %")
+    assert E.fpct(D["median_bei_beta"]["100"], 2) == "2,82 %" and "eine Folge der Stufenwahl" in APP and "Der Anteil bei null hängt an der Wahl der Stufen" in APP
     mb = {b: mittel(x for c in Z if c["beta"] == b for x in c["d2_je_instanz"]) for b in (100, 125, 200)}
     assert all(abs(mb[b] - D["mittel_bei_beta"][str(b)]) < 0.01 for b in mb)
     enthalten(f"Mittleres Δ2 bei β = 1,00: {E.fpct(mb[100], 2)}, bei 1,25: {E.fpct(mb[125], 2)}, bei 2,00: {E.fpct(mb[200], 2)}")
@@ -120,11 +138,13 @@ def test_claim_preis_verteilung():
 
 def test_claim_mengenverteilungen():
     assert REF["n"] == 144 and VERT["weit"]["n"] == VERT["schief"]["n"] == VERT["fast"]["n"] == 144
+    assert REF["n100"] == 48 and all(VERT[d]["n100"] == 48 for d in VERT)                                  # Bezugsgröße der Überlast bei β = 1,00 (Aussagenprüfung B8)
     ueber = [E.fshare(REF["ueber100"]), E.fshare(VERT["weit"]["ueber100"]), E.fshare(VERT["schief"]["ueber100"]), E.fshare(VERT["fast"]["ueber100"])]
     assert ueber == ["92 %", "96 %", "96 %", "21 %"]
     assert REF["ueber200"] == 0 and all(VERT[d]["ueber200"] == 0 for d in VERT)
-    enthalten("bei „Standard“ (5 bis 25) 92 %, bei „weit“ (1 bis 40) 96 %, bei „schief“ (80 % mit 3 bis 10, 20 % mit 25 bis 45) 96 % und bei „fast gleich“ (14 bis 16) 21 % der je 144 Instanzen",
-              "(bei β = 2,00 überall 0 %)")
+    enthalten("bei „Standard“ (5 bis 25) 92 %, bei „weit“ (1 bis 40) 96 %, bei „schief“ (80 % mit 3 bis 10, 20 % mit 25 bis 45) 96 % und bei „fast gleich“ (14 bis 16) 21 % der je 48 Instanzen bei β = 1,00 "
+              "(je Verteilung 144 Instanzen über drei β-Stufen)", "(bei β = 2,00 überall 0 %)")
+    assert "Instanzen bei β = 1,00" in APP
     m = [E.fpct(REF["mittel_d2_100"], 2), E.fpct(VERT["weit"]["mittel_d2_100"], 2), E.fpct(VERT["schief"]["mittel_d2_100"], 2), E.fpct(VERT["fast"]["mittel_d2_100"], 2)]
     assert m == ["3,93 %", "3,14 %", "4,68 %", "0,38 %"]
     nul = {d: E.fshare(VERT[d]["d2"]["anteil_null"], 1) for d in VERT}
@@ -133,7 +153,8 @@ def test_claim_mengenverteilungen():
     assert E.fpct(VERT["fast"]["d2"]["max"], 2) == "5,46 %" and E.fshare(H["delta2"]["anteil_null"], 1) == "60,4 %"
     enthalten("mittleres Δ2 bei β = 1,00: 3,93 %, 3,14 %, 4,68 % und 0,38 %",
               "Über alle β ist Δ2 bei „weit“ in 55,6 % der Instanzen null (Median 0,00 %), bei „schief“ nur in 44,4 % (Median 0,45 %), bei „fast gleich“ in 90,3 % (Median 0,00 %, größter Wert 5,46 %)",
-              "gilt also im Standard (Hauptraster: 60,4 % null) und bei „weit“, bei „schief“ nicht, und bei „fast gleich“ ist er auch bei β = 1,00 klein")
+              "„Meist null und manchmal groß“ gilt im Standard erst ab β = 1,25 (bei β = 1,00 ist Δ2 nur in 11,5 % der Instanzen null) und über alle β bei „weit“, bei „schief“ nicht, "
+              "und bei „fast gleich“ ist der Preis auch bei β = 1,00 klein")
     # „meist null“ nur dort, wo mehr als die Hälfte der Instanzen null ist
     assert VERT["weit"]["d2"]["anteil_null"] > 0.5 > VERT["schief"]["d2"]["anteil_null"]
     # „Standard“ (Hauptraster-Referenz) stimmt mit den Zellen bei Reserve 0 und Depot Mitte überein: nur die Verteilung „fast gleich“ hat bei β = 1,00 deutlich weniger Überlast
@@ -147,8 +168,15 @@ def test_claim_streuung_terzile():
     assert [E.fshare(t["ueber"]) for t in tz] == ["21 %", "92 %", "100 %"] and [E.fpct(t["d2_mittel"], 2) for t in tz] == ["0,38 %", "3,04 %", "4,78 %"]
     enthalten("ordnet man die 144 Instanzen der Mengenverteilungen „weit“, „schief“ und „fast gleich“ (20 Kunden mit 3 und 40 Kunden mit 5 Ladungen, Depot Mitte, Reserve 0 %) bei β = 1,00 in drei Gruppen nach der Streuung der Dichte",
               "überladen im unteren Drittel 21 %, im mittleren 92 % und im oberen 100 % der Instanzen die zweite Grenze, mittleres Δ2 0,38 %, 3,04 % und 4,78 %", "**nicht vorab festgelegt**")
-    enthalten("die Aufstellung beschreibt, sie belegt keine Ursache")
-    assert "nicht vorab festgelegt" in APP and "kein Beleg für eine Ursache" in APP     # derselbe Vorbehalt in der App
+    # die Drittel sind im Kern die Gruppen selbst (Aussagenprüfung B5)
+    assert tz[0]["verteilung"] == {"fast": 48, "schief": 0, "weit": 0} and tz[1]["verteilung"]["fast"] == tz[2]["verteilung"]["fast"] == 0
+    assert (tz[1]["zusammenhang"]["gleichlaufend"], tz[2]["zusammenhang"]["gegenlaeufig"]) == (32, 30)
+    hv = RES["mengenverteilungen"]["streuung_der_dichte"]["haelften_je_verteilung"]
+    assert [(E.fshare(hv[d]["ueber_niedrig"], 1), E.fshare(hv[d]["ueber_hoch"], 1)) for d in ("weit", "schief", "fast")] == [("91,7 %", "100,0 %"), ("91,7 %", "100,0 %"), ("12,5 %", "29,2 %")]
+    enthalten("Die Drittel sind aber im Kern die Gruppen selbst: das untere besteht ausschließlich aus „fast gleich“ (48 von 48), das mittlere und das obere aus „weit“ und „schief“; "
+              "zwischen dem mittleren und dem oberen trennt der Zusammenhang (gleichlaufend 32 von 48 im mittleren, gegenläufig 30 von 48 im oberen)",
+              "bei „weit“ überladen 91,7 % gegen 100,0 %, bei „schief“ 91,7 % gegen 100,0 %, bei „fast gleich“ 12,5 % gegen 29,2 %", "sie trennt die Streuung nicht von Verteilung und Zusammenhang und belegt keine Ursache")
+    assert "nicht vorab festgelegt" in APP and "kein Beleg für eine Ursache" in APP and "trennt die Streuung nicht von Verteilung und Zusammenhang" in APP     # derselbe Vorbehalt in der App
 
 
 # ------------------------------------------------------------------------------------------------ Frage 3: Reparatur und Faustregel
@@ -160,7 +188,8 @@ def test_claim_reparatur():
         assert abs(roh - rp["roh_mittel"]) < 0.01
     assert rp["haupt_schon_zulaessig"] == 365 and rp["billiger_als_s2_lokal"] == 18
     enthalten(f"roh im Mittel {E.fpct(rp['roh_mittel'], 2)} teurer", f"mit lokaler Suche {E.fpct(rp['lokal_mittel'], 2)} (Median {E.fpct(rp['lokal_median'], 2)})", "in 365 der 576 Instanzen ist die Haupt-Lösung schon zulässig",
-              "In 18 Instanzen ist die Reparatur billiger als S2")
+              "In 18 Instanzen ist die Reparatur billiger als S2: dort war S2 nicht optimal (die Suche ist nicht exakt)")
+    assert "Suchrauschen" not in README and "Suchrauschen" not in TEXTS and "Suchrauschen" not in APP
     k4 = H["ampel"]["m4"]["klassen"]
     assert k4 == {"reicht": 39, "reicht nicht": 17, "dazwischen": 16} and sum(k4.values()) == 72
     enthalten("39 „reicht“ (höchstens 1 % und höchstens 0,1 Fahrzeuge mehr)", "17 „reicht nicht“ (ab 3 % oder ab 0,3 Fahrzeugen mehr)", "16 dazwischen")
@@ -190,8 +219,12 @@ def test_claim_kennzahlen():
     w_v, i_v = E.kennzahl_anteile(m3b, "Volumen-Füllgrad")
     n_b, n_m, n_v = (m3b[k]["n"] for k in ("bindende Auslastung", "Masse-Füllgrad", "Volumen-Füllgrad"))
     assert (n_b, n_m, n_v) == (188, 126, 130)
-    enthalten(f"bei der mittleren bindenden Auslastung in {E.fshare(w_b)} von {n_b} Instanzen (die gewählte Lösung kostet in {E.fshare(i_b)} der Instanzen mindestens 1 % mehr)",
-              f"beim Masse-Füllgrad in {E.fshare(w_m)} von {n_m} ({E.fshare(i_m)})", f"beim Volumen-Füllgrad in {E.fshare(w_v)} von {n_v} ({E.fshare(i_v)})")
+    alle = H["n_instanzen"]
+    enthalten(f"bei der mittleren bindenden Auslastung in {E.fshare(w_b)} von {n_b} Instanzen ({E.fshare(m3b['bindende Auslastung']['wechsel'] / alle)} aller {alle}; die gewählte Lösung kostet in {E.fshare(i_b)} dieser {n_b} mindestens 1 % mehr)",
+              f"beim Masse-Füllgrad in {E.fshare(w_m)} von {n_m} ({E.fshare(i_m)})", f"beim Volumen-Füllgrad in {E.fshare(w_v)} von {n_v} ({E.fshare(i_v)})",
+              f"Bezugsgröße sind Instanzen ohne Gleichstand ({alle - n_b} von {alle} sind ausgeschlossen")
+    assert E.fshare(m3b["bindende Auslastung"]["wechsel"] / alle) == "13 %" and alle - n_b == 388
+    assert "Bezugsgröße sind die Instanzen, in denen sich die drei Lösungen in Kosten und Kennzahl unterscheiden" in APP
     assert [E.fshare(x) for x in (w_b, i_b, w_m, i_m, w_v, i_v)] == ["41 %", "33 %", "31 %", "26 %", "22 %", "15 %"]
 
 
@@ -211,7 +244,9 @@ def test_claim_depot():
     dr = RES["depot_rand"]
     assert dr["wechsel_m2"] == 15 and dr["zellen_n"] == 72 and dr["ampel_g"] == "GELB"
     assert sum(1 for w in dr["wechsel_liste"]) == 15
-    enthalten(f"Mittleres Δ2 am Rand {E.fpct(dr['d2_rand'], 2)} gegen {E.fpct(dr['d2_mitte'], 2)} in der Mitte", "15 von 72 Zellen wechseln die Klasse des Preises (Kontrolle „Depot Rand“: gelb)")
+    enthalten(f"Mittleres Δ2 am Rand {E.fpct(dr['d2_rand'], 2)} gegen {E.fpct(dr['d2_mitte'], 2)} in der Mitte", "15 von 72 Zellen wechseln die Klasse des Preises (Schwelle der Messreihe: höchstens 12 von 72)")
+    assert M.ampel_g(12) == "GRÜN" and M.ampel_g(13) == "GELB"                          # die genannte Schwelle der Messreihe
+    assert "Schwelle der Messreihe: höchstens 12 von 72" in APP
     assert "wechseln 15 von 72 Zellen die Klasse" in APP                                # App-Text: dieselbe Zahl wie die Datei
     assert abs(mittel(x for c in R.load()["depot_rand"]["zellen"] for x in c["d2_je_instanz"]) - dr["d2_rand"]) < 0.01
 
@@ -220,8 +255,10 @@ def test_claim_fixkosten():
     fx = RES["fixkosten"]["je_fixkosten"]
     assert [E.fpct(fx[f]["m100"], 2) for f in ("50", "250", "1000")] == ["2,46 %", "3,34 %", "9,53 %"]
     assert [fx[f]["klassen"].get("relevant", 0) for f in ("50", "250", "1000")] == [4, 4, 7] and all(fx[f]["zellen"] == 12 and fx[f]["n"] == 96 for f in fx)
-    enthalten("Hauptraster mit 12 Zellen je Stufe und 96 Instanzen", "bei 5, 25 und 100 Längeneinheiten je Fahrzeug: 2,46 %, 3,34 % und 9,53 %", "„spürbar“ in 4, 4 und 7 von 12 Zellen")
-    assert "Hauptraster mit 12 Zellen je Stufe, 96 Instanzen; 5, 25 und 100 Längeneinheiten" in APP
+    enthalten("Nur Zellen mit 3 Ladungen, Reserve 0 % und β = 1,00 oder 1,25 (12 Zellen je Stufe, 96 Instanzen, dieselben Zufalls-Seeds)", "bei 5, 25 und 100 Längeneinheiten je Fahrzeug: 2,46 %, 3,34 % und 9,53 %",
+              "„spürbar“ in 4, 4 und 7 von 12 Zellen", f"Der Wert für 25 Längeneinheiten ({E.fpct(fx['250']['m100'], 2)}) ist das Mittel dieser Teilmenge, nicht das des Hauptrasters ({E.fpct(H['delta2']['mittel_bei_beta']['100'], 2)})",
+              "Für 5 Ladungen, Reserve 5 % und andere Mengenverteilungen nicht gemessen")
+    assert "nur Zellen mit 3 Ladungen, Reserve 0 % und β = 1,00 oder 1,25: 12 Zellen je Stufe, 96 Instanzen" in APP
     # die Stufe 250 ist die des Hauptrasters (Mittel Δ2 bei β = 1,00 aus den Zellen)
     assert abs(mittel(x for c in Z for x in c["d2_je_instanz"] if c["beta"] == 100) - RES["hauptraster"]["delta2"]["mittel_bei_beta"]["100"]) < 0.01
     assert fx["250"]["m100"] != RES["hauptraster"]["delta2"]["mittel_bei_beta"]["100"]  # die Gruppe der Fixkosten-Messreihe ist nicht das ganze Hauptraster (nur Reserve 0 %, Depot Mitte, β ∈ {1,00; 1,25})
@@ -232,9 +269,14 @@ def test_claim_fixkosten():
 def test_claim_suche_orakel():
     m6, c2 = RES["orakel_m6"], RES["orakel_c2"]
     assert (m6["n"], c2["n"]) == (60, 48) and m6["unter_orakel"] == 0 and c2["unter_orakel"] == 0 and m6["pruefer_fehler"] == c2["pruefer_fehler"] == 0
-    enthalten(f"mittlere Lücke von S2 {E.fpct(m6['luecke_s2_mittel'], 3)} (60 Instanzen der ersten Messreihe, größte {E.fpct(m6['luecke_s2_max'], 2)})",
-              f"und {E.fpct(c2['luecke_s2_mittel'], 3)} (48 Instanzen der zweiten, größte {E.fpct(c2['luecke_s2_max'], 2)}), in keiner dieser Instanzen unter dem Optimum")
-    assert "bis 12 Kunden" in README and K.N_CHOICES == (20, 40)
+    luecken = sorted(m6["luecken_ueber_null"] + c2["luecken_ueber_null"])
+    assert (m6["bei_optimum"] + c2["bei_optimum"], m6["n"] + c2["n"], len(luecken), luecken) == (104, 108, 4, [1.01, 1.11, 1.47, 2.17])
+    assert (m6["k"], m6["reserve"], c2["k"], c2["reserve"], m6["n_kunden"], m6["beta"]) == (2, 0, 3, 5, [10, 12], [100, 200])
+    enthalten("Gegen das exakte Verfahren (nur bis 12 Kunden; Depot Mitte; β = 1,00 und 2,00; Mengen 5 bis 25; erste Reihe 60 Instanzen mit 2 Ladungen und Reserve 0 %, zweite 48 Instanzen mit 3 Ladungen und Reserve 5 %)",
+              "S2 trifft das Optimum in 104 von 108 Instanzen; in den vier anderen (alle mit 12 Kunden) liegt es 1,01 % bis 2,17 % darüber (1,01 %, 1,11 %, 1,47 % und 2,17 %), in keiner Instanz darunter",
+              f"mittlere Lücke {E.fpct(m6['luecke_s2_mittel'], 3)} (erste Reihe) und {E.fpct(c2['luecke_s2_mittel'], 3)} (zweite Reihe)", "die größte Lücke der Messreihen ist 2,17 %")
+    assert m6["luecken_ueber_null_n_kunden"] == c2["luecken_ueber_null_n_kunden"] == [12]
+    assert "bis 12 Kunden" in README and K.N_CHOICES == (20, 40) and "nie darunter" in APP and "bei 20 und 40 Kunden gibt es kein exaktes Verfahren" in APP
 
 
 def test_claim_suche_n40():
@@ -242,23 +284,32 @@ def test_claim_suche_n40():
     assert (k2["n"], n40["n_k5"], n40["lauf_c_n"], n40["lauf_c_besser"], n40["ueber_0_5"]) == (54, 54, 12, 1, 7)
     enthalten(f"im Mittel um {E.fpct(k2['verbesserung_s2'], 2)} (k = 3, 54 Instanzen, größte {E.fpct(k2['verbesserung_s2_max'], 2)})",
               f"bzw. {E.fpct(n40['verbesserung_s2'], 2)} (k = 5, 54 Instanzen, größte {E.fpct(n40['verbesserung_s2_max'], 2)}; 7 Instanzen um mehr als 0,5 %)",
-              f"lag in 12 Instanzen im Mittel {E.fpct(n40['lauf_c_abweichung_mittel'], 2)} neben dem langen Lauf und unterbot ihn in einer Instanz (um {E.fpct(n40['lauf_c_beste_ersparnis'], 2)})",
+              f"ein kalt gestarteter Lauf mit gleichem Budget (12 Instanzen, je 6 mit k = 3 und k = 5) lag in {n40['lauf_c_gleich']} genau auf dem langen Lauf, in einer um {E.fpct(n40['lauf_c_beste_ersparnis'], 2)} darunter "
+              f"und in einer um {E.fpct(n40['lauf_c_schlechter_max'], 2)} darüber; der mittlere Abstand von {E.fpct(n40['lauf_c_abweichung_mittel'], 2)} besteht aus diesen beiden Instanzen",
               "Die Kosten bei 40 Kunden sind Obergrenzen der Kosten des Optimums")
+    assert (n40["lauf_c_gleich"], n40["lauf_c_besser"], n40["lauf_c_schlechter"], n40["lauf_c_k"]) == (10, 1, 1, {"3": 6, "5": 6}) and n40["lauf_c_gleich"] + n40["lauf_c_besser"] + n40["lauf_c_schlechter"] == n40["lauf_c_n"]
 
 
 def test_claim_plattform():
     pl = RES["plattform"]
     assert (pl["identisch"], pl["n"], pl["windows_python"], pl["linux_python"], pl["strom_identisch"]) == (24, 24, "3.14.6", "3.12.14", True)
-    enthalten("Windows (Python 3.14.6) und Linux (Python 3.12.14) liefern bei 24 von 24 Instanzen identische Lösungen")
+    assert "WSL2" in pl["linux_platform"] and pl["windows_platform"].startswith("Windows") and pl["cpu_count"] == pl["cpu_count_linux"]          # derselbe Rechner (16 Prozessoren)
+    enthalten("Windows (Python 3.14.6) und Linux (Python 3.12.14, unter WSL2 auf demselben Rechner) liefern bei 24 von 24 Instanzen identische Lösungen (n = 20 und 40, β = 1,00 und 1,25); andere Hardware ist nicht geprüft")
+    assert "Linux unter WSL2 auf demselben Rechner wie Windows, andere Hardware nicht geprüft" in APP
 
 
 def test_claim_rechenzeit():
     rz = RES["rechenzeit"]["iters"]["1000"]
-    enthalten(f"Prozesszeit im Mittel {E.fz(rz['cpu40_mittel'], 2)} s", "Python 3.14.6, Last 15 %, 6 Läufe je Zeile", "auf Streamlit Cloud **nicht gemessen**")
+    enthalten(f"Prozesszeit im Mittel {E.fz(rz['cpu40_mittel'], 2)} s", "Python 3.14.6, Last 15 %, 6 Läufe je Zeile", "auf Streamlit Cloud **nicht gemessen**",
+              f"bei 20 Kunden Prozesszeit im Mittel {E.fz(rz['cpu20_mittel'], 2)} s, aber Wanduhr im Mittel {E.fz(rz['wand20_mittel'], 2)} s (größter Wanduhrwert über alle Instanzen {E.fz(rz['wand_max_alle'], 2)} s)",
+              "unter Last dauert dieselbe Rechnung deutlich länger")
+    assert (rz["cpu20_mittel"], rz["wand20_mittel"], rz["wand_max_alle"]) == (2.12, 9.34, 21.87)
     enthalten("Kern bei 20 Kunden im Mittel 1,9 s, bei 40 Kunden 4,5 s (4,1 bis 5,3 s); Faustregeln bei 20 Kunden 1,8 s, bei 40 Kunden 4,7 s")
     for teil in ("| 20 | Kern", "1,9 s | 1,8 s / 2,0 s", "| 40 | Kern", "4,5 s | 4,1 s / 5,3 s", "1,8 s | 1,7 s / 2,0 s", "4,7 s | 4,2 s / 5,6 s", "Python 3.14.6", "15 %", "| 6 |"):
         enthalten(teil, quelle=LIVE, name="MESSUNG_LIVE.md")
-    assert K.LIVE_ZEIT == {20: "lokal gemessen etwa 2 Sekunden", 40: "lokal gemessen etwa 4 bis 5 Sekunden"} and K.FAUST_ZEIT[40] == "lokal gemessen etwa 4 bis 6 Sekunden"
+    assert K.LIVE_ZEIT == {20: "bei freiem Prozessor lokal gemessen etwa 2 Sekunden, unter Last länger", 40: "bei freiem Prozessor lokal gemessen etwa 4 bis 5 Sekunden, unter Last länger"}
+    assert K.FAUST_ZEIT[40] == "bei freiem Prozessor lokal gemessen etwa 4 bis 6 Sekunden, unter Last länger"
+    assert "unter Last dauerte dieselbe Rechnung deutlich länger" in K.LIVE_NOTE
 
 
 def test_claim_presets():
@@ -288,21 +339,41 @@ def test_readme_hat_keine_platzhalter_und_die_livelink_adresse():
     assert "https://sebastianhanisch-bindende-grenze-demo.streamlit.app/" in README    # vor dem Deploy als Kommentar, danach als sichtbarer Link
 
 
+def test_readme_und_app_nennen_die_hauptdimension_masse():
+    assert RES["hauptdimension"]["masse"] == RES["hauptdimension"]["n"] == 2976
+    enthalten("In allen gemessenen Instanzen (2 976 von 2 976 aller Reihen) ist die Hauptdimension deshalb die Masse: gemessen ist der Preis, das Volumen zu ignorieren, nicht der Preis, die Masse zu ignorieren")
+    assert "In allen gemessenen Instanzen ist die Hauptdimension die Masse" in APP or "In allen gemessenen Instanzen ist die Hauptdimension deshalb die Masse" in TEXTS
+
+
+def test_hilfetext_ladungen_nennt_die_fahrzeuge_ueber_k():
+    fk = H["fahrzeuge_ueber_k"]
+    assert [E.fshare(1 - fk[k]["hoechstens_k"] / fk[k]["n"]) for k in ("3", "5")] == ["68 %", "87 %"]
+    assert "reichen gerade" not in APP and "füllt k Fahrzeuge (ohne Reserve) rechnerisch" in APP
+
+
 def test_readme_nennt_die_grenzen():
     enthalten("Folge dieser Rasterwahl", "Δ2 ≥ 0 ist Bauart, kein Befund", "kein Vergleich bei gleichem Rechenaufwand", "nicht vorab festgelegt", "Zeiten sind lokal gemessen", "Streamlit Cloud sind sie nicht gemessen")
 
 
 # ------------------------------------------------------------------------------------------------ Texte der App und der README: Planungswörter, fest eingetippte Zahlen
 
-SICHTBAR = ("app.py", "bdg_texts.py", "bdg_constants.py", "bdg_evaluation.py", "bdg_stories.py", "bdg_pdf_export.py", "README.md")
+SICHTBAR = ("app.py", "bdg_texts.py", "bdg_constants.py", "bdg_evaluation.py", "bdg_stories.py", "bdg_pdf_export.py", "README.md", "tools/PRESET_SWEEP.md", "tools/MESSUNG_LIVE.md")
 
 
 def test_keine_planungswoerter_in_sichtbaren_texten():
     """DEMO-PLAYBOOK §11a Punkt 16: Begriffe aus der eigenen Planung (Vormessung, Restmessung, AP 0, M1b, Phase 0) stehen nicht in Texten, die Leser sehen."""
     for fn in SICHTBAR:
         text = (ROOT / fn).read_text(encoding="utf-8")
-        for wort in ("Vormessung", "Restmessung", "AP 0", "M1b", "Phase 0", "Messreihe vor dem Bau"):
+        for wort in ("Vormessung", "Restmessung", "AP 0", "M1b", "Phase 0", "Messreihe vor dem Bau", "vor dem Bau", "Ampel", "gelb", "Plan Abschnitt"):
             assert wort not in text, f"{fn} enthält „{wort}“"
+
+
+def test_keine_planungswoerter_in_docstrings_und_kommentaren_der_module():
+    """Auch der Quelltext ist öffentlich: „AP 0“, „Vormessung“ und „Restmessung“ stehen weder in Docstrings noch in Kommentaren (Bezeichner und Schlüssel der Ergebnisdatei bleiben)."""
+    for pfad in sorted(list(ROOT.glob("*.py")) + list((ROOT / "tools").glob("*.py"))):
+        text = pfad.read_text(encoding="utf-8")
+        for wort in ("AP 0", "Vormessung", "Restmessung"):
+            assert wort not in text, f"{pfad.name} enthält „{wort}“"
 
 
 def test_fest_eingetippte_zahlen_der_app_stimmen_mit_den_daten():

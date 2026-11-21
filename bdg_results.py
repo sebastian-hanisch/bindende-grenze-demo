@@ -1,7 +1,7 @@
 """Laden und Auswerten von data/bdg_results.json (Aggregate der Messreihen und gespeicherte Lösungen der fünf Presets).
 
 Die Datei erzeugt tools/dump_results.py aus den Rohdaten (nicht im Repo). Zähleinheiten: Hauptraster 576 Instanzen in 72 Zellen zu je 8 Instanzen (Depot Mitte), Depot Rand 576 Instanzen in
-72 Zellen, feines β-Raster (AP 0 (b)) je Punkt 24 bis 32 Instanzen (n und k zusammengelegt), Mengenverteilungen 432 Instanzen (144 je Verteilung)."""
+72 Zellen, feines β-Raster (zweite Messreihe, Punkt b) je Punkt 24 bis 32 Instanzen (n und k zusammengelegt), Mengenverteilungen 432 Instanzen (144 je Verteilung)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def zelle(n, k, rho, beta, s, depot="mitte", res=None):
 
 
 def uebergangs_punkt(rho, s, beta, res=None):
-    """Punkt des feinen β-Rasters (AP 0 (b)), n und k zusammengelegt: Anteil mit Überlast der Nebendimension, mittleres Δ2 usw.; None, wenn nicht gemessen."""
+    """Punkt des feinen β-Rasters (zweite Messreihe, Punkt b), n und k zusammengelegt: Anteil mit Überlast der Nebendimension, mittleres Δ2 usw.; None, wenn nicht gemessen."""
     for p in (res or load())["uebergang"]["punkte"]:
         if p["rho"] == rho and p["s"] == s and p["beta"] == beta:
             return p
@@ -56,5 +56,5 @@ def preset_by_seed(seed, res=None):
 
 
 def verteilung(name, res=None):
-    """Kennzahlen einer Mengenverteilung (weit, schief, fast) aus AP 0 (a1)."""
+    """Kennzahlen einer Mengenverteilung (weit, schief, fast) aus der zweiten Messreihe (Punkt a1)."""
     return (res or load())["mengenverteilungen"]["verteilungen"][name]

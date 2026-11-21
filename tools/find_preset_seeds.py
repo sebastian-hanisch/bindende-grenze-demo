@@ -1,4 +1,4 @@
-"""Sucht die Zufalls-Seeds der fünf Presets (AP 0 Punkt f, Plan Abschnitt 7) im Bereich 850000 bis 850199 und schreibt tools/preset_suche.json.
+"""Sucht die Zufalls-Seeds der fünf Presets (zweite Messreihe, Punkt f) im Bereich 850000 bis 850199 und schreibt tools/preset_suche.json.
 
   python tools/find_preset_seeds.py [Prozesse]
 

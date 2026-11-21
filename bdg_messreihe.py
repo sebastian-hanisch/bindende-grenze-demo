@@ -1,4 +1,4 @@
-"""Auswertungsregeln der Messreihen (Vormessung „Mehrere Kapazitäten“ und AP 0) als reine Funktionen: Raster, Zellenklassen, Ampeln, Preset-Kriterien.
+"""Auswertungsregeln der Messreihen (erste und zweite Messreihe) als reine Funktionen: Raster, Zellenklassen, Ampeln, Preset-Kriterien.
 
 Die Regeln und Schwellen sind die der Messreihen (tourenplanung-planung/messplan_kapazitaeten.md Abschnitt 4 und messreihe_kapazitaeten*/ERGEBNIS.md Teil 1); sie wurden dort
 vor den Läufen festgelegt und hier nur übernommen. Die Funktionen nehmen die Datensätze der Messreihen (ein Dict je Instanz, Schlüssel wie bdg_core.pipeline) und geben Klassen,
@@ -181,7 +181,7 @@ def m5_classes(rows):
 
 
 def m1b(rows):
-    """Kontrolle M1b (Konfundierung): Touren der Hauptdimension mit Auslastung ≥ 0,95 und mindestens zwei Kunden, nach der Streuung der Dichte in zwei Hälften geteilt;
+    """Kontrolle auf Tour-Ebene (Konfundierung): Touren der Hauptdimension mit Auslastung ≥ 0,95 und mindestens zwei Kunden, nach der Streuung der Dichte in zwei Hälften geteilt;
     erfüllt, wenn beide Hälften mindestens 30 Touren haben und sich der Anteil überladener Touren um mindestens 0,30 unterscheidet."""
     tours = []
     for r in rows:
@@ -200,7 +200,7 @@ def m1b(rows):
     return {"erfuellt": ok, "niedrig": [len(lo), plo], "hoch": [len(hi), phi], "median": med, "touren": len(tours)}
 
 
-# ------------------------------------------------------------------------------------------------ AP 0: Ampeln als reine Funktionen
+# ------------------------------------------------------------------------------------------------ Zweite Messreihe: Ampeln als reine Funktionen
 
 def ampel_a1(kenn):
     """kenn: Liste (je Verteilung) von Dict mit B1, B2, B3 (Wahrheitswerte). Grün: alle drei in allen Verteilungen; Gelb: in mindestens zwei Verteilungen alle drei,
@@ -323,7 +323,7 @@ def ampel_g(wechsel_von_72):
     return "ROT"
 
 
-# ------------------------------------------------------------------------------------------------ Presets: Parameter und Kriterien (AP 0 Punkt f, Plan Abschnitt 7)
+# ------------------------------------------------------------------------------------------------ Presets: Parameter und Kriterien (zweite Messreihe, Punkt f)
 
 PRESET_PARAMS = [
     {"name": "Grenzfall (unabhängig, β = 1,15)", "n": 20, "k": 3, "rho": "unabhaengig", "beta": 115, "s": 0},
@@ -353,5 +353,5 @@ def preset_ok(idx, r):
 
 
 # Zufalls-Seeds der fünf Presets: das Ergebnis von tools/find_preset_seeds.py (tools/preset_suche.json); Regel in tools/PRESET_SWEEP.md.
-# Preset 1 und 2 sowie 3 behalten die ersten Treffer aus AP 0 (f) (850002, 850000, 850001); Preset 4 und 5 hatten dort 850000 und 850002 (schon vergeben) und nehmen den nächsten Treffer.
+# Preset 1 und 2 sowie 3 behalten die ersten Treffer der zweiten Messreihe (Punkt f) (850002, 850000, 850001); Preset 4 und 5 hatten dort 850000 und 850002 (schon vergeben) und nehmen den nächsten Treffer.
 PRESET_SEEDS = (850002, 850000, 850001, 850003, 850004)

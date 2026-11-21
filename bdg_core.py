@@ -30,7 +30,7 @@ DEPOTS = {"mitte": (50.0, 50.0), "rand": (50.0, 0.0)}
 F0 = 250        # Fixkosten je Fahrzeug in Entfernungseinheiten (25 Längeneinheiten), wie in den Messreihen
 ITERS = 1000    # Iterationen der Suche, wie in den Messreihen
 
-# Mengenverteilungen (AP 0, Punkt a1): std (5 bis 25, wie die Vormessung), weit (1 bis 40), schief (80 % 3 bis 10, 20 % 25 bis 45), fast (14 bis 16)
+# Mengenverteilungen (zweite Messreihe, Punkt a1): std (5 bis 25, wie die erste Messreihe), weit (1 bis 40), schief (80 % 3 bis 10, 20 % 25 bis 45), fast (14 bis 16)
 DISTS = {
     "std": {"lo": 5, "hi": 25, "mix": None},
     "weit": {"lo": 1, "hi": 40, "mix": None},
@@ -98,7 +98,7 @@ class Inst:
         return self.base.neighbors(K)
 
     def swapped(self):
-        """Masse und Volumen vertauscht (Spiegelung, Kontrolle K4 der Vormessung)."""
+        """Masse und Volumen vertauscht (Spiegelung, Kontrolle K4 der ersten Messreihe)."""
         return Inst(self.base, list(self.v), list(self.m), self.Qv, self.Qm, dict(self.meta))
 
 
@@ -621,7 +621,7 @@ def spearman(xs, ys):
 def repair(inst, routes, F, polish=False):
     """Reparatur einer Lösung für die volle Zulässigkeit (beide Kapazitäten): je nicht zulässiger Tour wird der Kunde mit der größten normierten Last
     max(m*Q_v, v*Q_m) entfernt (bei Gleichstand der größere Index), bis sie zulässig ist; die Entfernten (größte normierte Last zuerst) werden an der
-    billigsten zulässigen Stelle eingefügt (höchstens 12 Kandidaten), sonst eigene Tour. polish: danach eine lokale Suche ohne Neustarts (S2-Zulässigkeit)."""
+    billigsten zulässigen Stelle eingefügt, wenn diese billiger ist als eine eigene Tour (2 mal die Entfernung zum Depot plus Fixkosten), sonst bekommen sie eine eigene Tour. polish: danach eine lokale Suche ohne Neustarts (S2-Zulässigkeit)."""
     pb = problem(inst, "S2")
     D = inst.D
     nl = lambda c: (max(inst.m[c] * inst.Qv, inst.v[c] * inst.Qm), c)  # noqa: E731

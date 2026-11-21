@@ -2708,6 +2708,10 @@
    }
   }
  },
+ "hauptdimension": {
+  "masse": 2976,
+  "n": 2976
+ },
  "hauptraster": {
   "ampel": {
    "gesamt": "GELB",
@@ -2891,6 +2895,11 @@
    "anteil_ge5": 0.099,
    "anteil_haupt_ueberladen": 0.3663,
    "anteil_null": 0.6042,
+   "anteil_null_bei_beta": {
+    "100": 0.1146,
+    "125": 0.7396,
+    "200": 0.9583
+   },
    "dV_mittel": 0.1267,
    "histogramm": [
     {
@@ -2924,6 +2933,11 @@
    ],
    "max": 16.8613,
    "median": 0.0,
+   "median_bei_beta": {
+    "100": 2.8213,
+    "125": 0.0,
+    "200": 0.0
+   },
    "mittel": 1.4157,
    "mittel_bei_beta": {
     "100": 3.7112,
@@ -2931,6 +2945,28 @@
     "200": 0.0504
    },
    "n": 576
+  },
+  "fahrzeuge_ueber_k": {
+   "3": {
+    "hoechstens_k": 46,
+    "mittel": 3.681,
+    "n": 144
+   },
+   "5": {
+    "hoechstens_k": 19,
+    "mittel": 5.868,
+    "n": 144
+   }
+  },
+  "fahrzeuge_ueber_k_reserve5": {
+   "3": {
+    "hoechstens_k": 138,
+    "n": 144
+   },
+   "5": {
+    "hoechstens_k": 126,
+    "n": 144
+   }
   },
   "faustregel": {
    "billiger_als_s2": 4,
@@ -3048,6 +3084,44 @@
    "s2": 2551,
    "verdeckter_leerraum": 639,
    "volumen_bindend": 239
+  },
+  "ueber_je_rho_beta": {
+   "gegenlaeufig|100": {
+    "n": 64,
+    "ueber": 0.9688
+   },
+   "gegenlaeufig|125": {
+    "n": 64,
+    "ueber": 0.4844
+   },
+   "gegenlaeufig|200": {
+    "n": 64,
+    "ueber": 0.0
+   },
+   "gleichlaufend|100": {
+    "n": 64,
+    "ueber": 0.7344
+   },
+   "gleichlaufend|125": {
+    "n": 64,
+    "ueber": 0.0
+   },
+   "gleichlaufend|200": {
+    "n": 64,
+    "ueber": 0.0
+   },
+   "unabhaengig|100": {
+    "n": 64,
+    "ueber": 0.9531
+   },
+   "unabhaengig|125": {
+    "n": 64,
+    "ueber": 0.1562
+   },
+   "unabhaengig|200": {
+    "n": 64,
+    "ueber": 0.0
+   }
   },
   "zellen": [
    {
@@ -5507,10 +5581,34 @@
    "median_d2": 0.0,
    "mittel_d2_100": 3.9269,
    "n": 144,
+   "n100": 48,
    "ueber100": 0.9167,
    "ueber200": 0.0
   },
   "streuung_der_dichte": {
+   "haelften_je_verteilung": {
+    "fast": {
+     "d2_hoch": 0.5078,
+     "d2_niedrig": 0.2516,
+     "n_je_haelfte": 24,
+     "ueber_hoch": 0.2917,
+     "ueber_niedrig": 0.125
+    },
+    "schief": {
+     "d2_hoch": 5.7755,
+     "d2_niedrig": 3.5767,
+     "n_je_haelfte": 24,
+     "ueber_hoch": 1.0,
+     "ueber_niedrig": 0.9167
+    },
+    "weit": {
+     "d2_hoch": 4.4501,
+     "d2_niedrig": 1.838,
+     "n_je_haelfte": 24,
+     "ueber_hoch": 1.0,
+     "ueber_niedrig": 0.9167
+    }
+   },
    "je_verteilung_rho": {
     "fast|gegenlaeufig": {
      "d2_mittel": 0.0987,
@@ -5593,7 +5691,17 @@
      "name": "unteres Drittel",
      "sd_bis": 0.115,
      "sd_von": 0.0,
-     "ueber": 0.2083
+     "ueber": 0.2083,
+     "verteilung": {
+      "fast": 48,
+      "schief": 0,
+      "weit": 0
+     },
+     "zusammenhang": {
+      "gegenlaeufig": 16,
+      "gleichlaufend": 16,
+      "unabhaengig": 16
+     }
     },
     {
      "d2_mittel": 3.0403,
@@ -5601,7 +5709,17 @@
      "name": "mittleres Drittel",
      "sd_bis": 1.069,
      "sd_von": 0.266,
-     "ueber": 0.9167
+     "ueber": 0.9167,
+     "verteilung": {
+      "fast": 0,
+      "schief": 27,
+      "weit": 21
+     },
+     "zusammenhang": {
+      "gegenlaeufig": 2,
+      "gleichlaufend": 32,
+      "unabhaengig": 14
+     }
     },
     {
      "d2_mittel": 4.7798,
@@ -5609,7 +5727,17 @@
      "name": "oberes Drittel",
      "sd_bis": 2.11,
      "sd_von": 1.074,
-     "ueber": 1.0
+     "ueber": 1.0,
+     "verteilung": {
+      "fast": 0,
+      "schief": 21,
+      "weit": 27
+     },
+     "zusammenhang": {
+      "gegenlaeufig": 30,
+      "gleichlaufend": 0,
+      "unabhaengig": 18
+     }
     }
    ]
   },
@@ -5631,54 +5759,63 @@
     "haupt_ueberladen": 0.0694,
     "je_rho_beta": {
      "gegenlaeufig|100": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0987,
       "n": 16,
       "ueber": 0.1875
      },
      "gegenlaeufig|125": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0,
       "n": 16,
       "ueber": 0.0
      },
      "gegenlaeufig|200": {
+      "d2_anteil_ge1": 0.0625,
       "d2_median": 0.0,
       "d2_mittel": 0.098,
       "n": 16,
       "ueber": 0.0
      },
      "gleichlaufend|100": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0,
       "n": 16,
       "ueber": 0.0
      },
      "gleichlaufend|125": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0191,
       "n": 16,
       "ueber": 0.0
      },
      "gleichlaufend|200": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0,
       "n": 16,
       "ueber": 0.0
      },
      "unabhaengig|100": {
+      "d2_anteil_ge1": 0.3125,
       "d2_median": 0.0,
       "d2_mittel": 1.0405,
       "n": 16,
       "ueber": 0.4375
      },
      "unabhaengig|125": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0235,
       "n": 16,
       "ueber": 0.0
      },
      "unabhaengig|200": {
+      "d2_anteil_ge1": 0.0625,
       "d2_median": 0.0,
       "d2_mittel": 0.0686,
       "n": 16,
@@ -5688,6 +5825,7 @@
     "median_d2": 0.0,
     "mittel_d2_100": 0.3797,
     "n": 144,
+    "n100": 48,
     "rangkorrelation": {
      "gegenlaeufig": -1.0,
      "gleichlaufend": 1.0,
@@ -5714,54 +5852,63 @@
     "haupt_ueberladen": 0.5069,
     "je_rho_beta": {
      "gegenlaeufig|100": {
+      "d2_anteil_ge1": 1.0,
       "d2_median": 6.3215,
       "d2_mittel": 5.6954,
       "n": 16,
       "ueber": 1.0
      },
      "gegenlaeufig|125": {
+      "d2_anteil_ge1": 0.625,
       "d2_median": 1.3709,
       "d2_mittel": 1.9309,
       "n": 16,
       "ueber": 0.6875
      },
      "gegenlaeufig|200": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0431,
       "n": 16,
       "ueber": 0.0
      },
      "gleichlaufend|100": {
+      "d2_anteil_ge1": 0.625,
       "d2_median": 2.5267,
       "d2_mittel": 2.669,
       "n": 16,
       "ueber": 0.875
      },
      "gleichlaufend|125": {
+      "d2_anteil_ge1": 0.0625,
       "d2_median": 0.0,
       "d2_mittel": 0.1011,
       "n": 16,
       "ueber": 0.0625
      },
      "gleichlaufend|200": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0425,
       "n": 16,
       "ueber": 0.0
      },
      "unabhaengig|100": {
+      "d2_anteil_ge1": 0.875,
       "d2_median": 5.4132,
       "d2_mittel": 5.6639,
       "n": 16,
       "ueber": 1.0
      },
      "unabhaengig|125": {
+      "d2_anteil_ge1": 0.5625,
       "d2_median": 2.1086,
       "d2_mittel": 2.2447,
       "n": 16,
       "ueber": 0.9375
      },
      "unabhaengig|200": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0916,
       "n": 16,
@@ -5771,6 +5918,7 @@
     "median_d2": 0.4471,
     "mittel_d2_100": 4.6761,
     "n": 144,
+    "n100": 48,
     "rangkorrelation": {
      "gegenlaeufig": -0.664,
      "gleichlaufend": 0.617,
@@ -5797,54 +5945,63 @@
     "haupt_ueberladen": 0.4375,
     "je_rho_beta": {
      "gegenlaeufig|100": {
+      "d2_anteil_ge1": 1.0,
       "d2_median": 3.9397,
       "d2_mittel": 4.0434,
       "n": 16,
       "ueber": 1.0
      },
      "gegenlaeufig|125": {
+      "d2_anteil_ge1": 0.375,
       "d2_median": 0.2929,
       "d2_mittel": 0.7591,
       "n": 16,
       "ueber": 0.5625
      },
      "gegenlaeufig|200": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0,
       "n": 16,
       "ueber": 0.0
      },
      "gleichlaufend|100": {
+      "d2_anteil_ge1": 0.5625,
       "d2_median": 1.1113,
       "d2_mittel": 1.4772,
       "n": 16,
       "ueber": 0.875
      },
      "gleichlaufend|125": {
+      "d2_anteil_ge1": 0.0625,
       "d2_median": 0.0,
       "d2_mittel": 0.0812,
       "n": 16,
       "ueber": 0.0
      },
      "gleichlaufend|200": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0,
       "n": 16,
       "ueber": 0.0
      },
      "unabhaengig|100": {
+      "d2_anteil_ge1": 0.8125,
       "d2_median": 3.1769,
       "d2_mittel": 3.9114,
       "n": 16,
       "ueber": 1.0
      },
      "unabhaengig|125": {
+      "d2_anteil_ge1": 0.3125,
       "d2_median": 0.3298,
       "d2_mittel": 0.7961,
       "n": 16,
       "ueber": 0.5
      },
      "unabhaengig|200": {
+      "d2_anteil_ge1": 0.0,
       "d2_median": 0.0,
       "d2_mittel": 0.0,
       "n": 16,
@@ -5854,6 +6011,7 @@
     "median_d2": 0.0,
     "mittel_d2_100": 3.144,
     "n": 144,
+    "n100": 48,
     "rangkorrelation": {
      "gegenlaeufig": -0.884,
      "gleichlaufend": 0.883,
@@ -5866,37 +6024,77 @@
   }
  },
  "orakel_c2": {
+  "bei_optimum": 47,
+  "beta": [
+   100,
+   200
+  ],
   "delta2_exakt_gt0": 24,
   "delta2_exakt_mittel": 3.3245,
+  "k": 3,
   "luecke_gt0": 1,
   "luecke_haupt_max": 0.0,
   "luecke_haupt_mittel": 0.0,
   "luecke_s2_max": 1.1115,
   "luecke_s2_mittel": 0.0232,
+  "luecken_ueber_null": [
+   1.11
+  ],
+  "luecken_ueber_null_n_kunden": [
+   12
+  ],
   "n": 48,
+  "n_kunden": [
+   10,
+   12
+  ],
   "pruefer_fehler": 0,
+  "reserve": 5,
   "unter_orakel": 0
  },
  "orakel_m6": {
+  "bei_optimum": 57,
+  "beta": [
+   100,
+   200
+  ],
   "delta2_exakt_gt0": 20,
   "delta2_exakt_mittel": 1.8993,
+  "k": 2,
   "luecke_gt0": 3,
   "luecke_haupt_max": 2.1725,
   "luecke_haupt_mittel": 0.0521,
   "luecke_s2_max": 2.1725,
   "luecke_s2_mittel": 0.0775,
+  "luecken_ueber_null": [
+   1.01,
+   1.47,
+   2.17
+  ],
+  "luecken_ueber_null_n_kunden": [
+   12
+  ],
   "n": 60,
+  "n_kunden": [
+   10,
+   12
+  ],
   "pruefer_fehler": 0,
+  "reserve": 0,
   "unter_orakel": 0
  },
  "plattform": {
   "ampel": "GRÜN",
+  "cpu_count": 16,
+  "cpu_count_linux": 16,
   "identisch": 24,
   "kosten_identisch": 24,
   "kostenabweichung_mittel": 0.0,
+  "linux_platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
   "linux_python": "3.12.14",
   "n": 24,
   "strom_identisch": true,
+  "windows_platform": "Windows-11-10.0.26300-SP0",
   "windows_python": "3.14.6"
  },
  "preset_seeds_ap0": {
@@ -8562,7 +8760,7 @@
   ],
   "regel": "(vor der Suche festgelegt, siehe tools/PRESET_SWEEP.md):\n  1. Je Preset werden die Kandidaten 850000, 850001, ... der Reihe nach mit dem Kern der Demo gerechnet (Depot Mitte, Reserve 0 %, Fixkosten 250, 1 000 Iterationen) und gegen das\n     Kriterium des Presets (bdg_messreihe.preset_ok) geprüft; die Suche eines Presets endet nach fünf Treffern oder nach 200 Kandidaten.\n  2. Ein Preset nimmt den ersten Treffer, dessen Zufalls-Seed in keinem Preset mit kleinerer Nummer vorkommt (jeder Zufalls-Seed erscheint in höchstens einem Preset, damit nicht zwei\n     Presets dieselben Orte und Massen zeigen).\n  3. „Kandidatennummer“ ist die Stelle des gewählten Zufalls-Seeds in der Reihe der Kandidaten (850000 = 1)."
  },
- "quelle": "Messreihen messreihe_kapazitaeten (Vormessung) und messreihe_kapazitaeten_ap0 (AP 0) in tourenplanung-planung; Rohdaten liegen nicht im Repo; erzeugt von tools/dump_results.py",
+ "quelle": "erste Messreihe (Ordner messreihe_kapazitaeten) und zweite Messreihe (Ordner messreihe_kapazitaeten_ap0) in tourenplanung-planung; Rohdaten liegen nicht im Repo; erzeugt von tools/dump_results.py",
  "raster": {
   "beta": [
    100,
@@ -8686,7 +8884,14 @@
   "lauf_c_abweichung_mittel": 0.1166,
   "lauf_c_besser": 1,
   "lauf_c_beste_ersparnis": 0.94,
+  "lauf_c_gleich": 10,
+  "lauf_c_k": {
+   "3": 6,
+   "5": 6
+  },
   "lauf_c_n": 12,
+  "lauf_c_schlechter": 1,
+  "lauf_c_schlechter_max": 0.46,
   "n": 60,
   "n_k5": 54,
   "pruefer_fehler": 0,

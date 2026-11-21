@@ -2,8 +2,8 @@
 
   python tools/dump_results.py [--quelle ORDNER] [--out DATEI] [--check] [--presets-aus-datei]
 
-Die Rohdaten liegen im Ordner `tourenplanung-planung` neben dem Demo-Ordner: messreihe_kapazitaeten (Vormessung: sweep_main, sweep_k6, sweep_m6, sweep_k2, sweep_n1) und
-messreihe_kapazitaeten_ap0 (AP 0: sweep_a1, a2, b, c1, c2, d, f, g, docker_win.json, docker_linux.json). Die Datei enthält nur Aggregate (Klassen und Anteile je Zelle des Rasters,
+Die Rohdaten liegen im Ordner `tourenplanung-planung` neben dem Demo-Ordner: messreihe_kapazitaeten (erste Messreihe: sweep_main, sweep_k6, sweep_m6, sweep_k2, sweep_n1) und
+messreihe_kapazitaeten_ap0 (zweite Messreihe: sweep_a1, a2, b, c1, c2, d, f, g, docker_win.json, docker_linux.json). Die Datei enthält nur Aggregate (Klassen und Anteile je Zelle des Rasters,
 Kennzahlen der Kontrollen) und die gespeicherten Lösungen der fünf Presets (Größe unter 300 kB). Schwellen und Zählungen sind die der Messreihen (messplan_kapazitaeten.md
 Abschnitt 4; ERGEBNIS.md je Messreihe); bdg_messreihe.py enthält die Regeln als reine Funktionen.
 
@@ -86,7 +86,7 @@ def ampel_json(classes, pos, neg, extra_ok=True, red_needs_both=False):
     return {"ampel": a, "klassen": M.count_classes(classes), "pos": npos, "neg": nneg, "trennend": sep, "anteile_je_stufe": detail_json(detail)}
 
 
-# ------------------------------------------------------------------------------------------------ Hauptraster (Vormessung)
+# ------------------------------------------------------------------------------------------------ Hauptraster (erste Messreihe)
 
 def cell_record(c, rs, cls):
     """Eine Zelle (n, k, ρ, β, Reserve) mit den Zählungen und Klassen; rs = Instanzen der Zelle in der Reihenfolge i."""
@@ -188,6 +188,8 @@ def hauptraster(rows):
         "ampel": {"m1": a1, "m2": a2, "m3": a3, "m4": a4, "m5": a5, "gesamt": M.gesamt_ampel(a1["ampel"], a2["ampel"], a3["ampel"])},
         "m1b": {k: (rd(v) if isinstance(v, float) else ([v[0], rd(v[1])] if isinstance(v, list) else v)) for k, v in b1.items()},
         "delta2": {**d2_block(rows), "histogramm": hist, "mittel_bei_beta": {str(b): rd(M.mean(d2s([r for r in rows if r["beta"] == b]))) for b in M.BETAS},
+                   "anteil_null_bei_beta": {str(b): rd(sum(1 for d in d2s([r for r in rows if r["beta"] == b]) if abs(d) < 1e-9) / len([r for r in rows if r["beta"] == b])) for b in M.BETAS},
+                   "median_bei_beta": {str(b): rd(M.median(d2s([r for r in rows if r["beta"] == b]))) for b in M.BETAS},
                    "dV_mittel": rd(M.mean(r["S2"]["V"] - r["haupt"]["V"] for r in rows)), "anteil_dV_ge1": rd(share(rows, lambda r: r["S2"]["V"] - r["haupt"]["V"] >= 1)),
                    "anteil_haupt_ueberladen": rd(share(rows, lambda r: sum(r["haupt"]["ov"]) > 0))},
         "touren": {"s2": len(allt), "masse_bindend": mb, "volumen_bindend": vb, "verdeckter_leerraum": leer,
@@ -195,6 +197,10 @@ def hauptraster(rows):
                                     "verdeckter_leerraum": sum(1 for t in ts if max(t["um"], t["uv"]) >= 0.90 and min(t["um"], t["uv"]) <= 0.60)}
                               for rho in C.RHOS for ts in [[t for r in rows if r["rho"] == rho for t in r["S2"]["routes"]]]}},
         "m3b": m3b,
+        "ueber_je_rho_beta": {f"{rho}|{b}": {"n": len(rr), "ueber": rd(over_share(rr))} for rho in C.RHOS for b in M.BETAS for rr in [[r for r in rows if r["rho"] == rho and r["beta"] == b]]},
+        "fahrzeuge_ueber_k": {str(k): {"n": len(rr), "hoechstens_k": sum(1 for r in rr if r["S2"]["V"] <= k), "mittel": rd(M.mean(r["S2"]["V"] for r in rr), 3)}
+                              for k in M.KS for rr in [[r for r in rows if r["k"] == k and r["s"] == 0]]},
+        "fahrzeuge_ueber_k_reserve5": {str(k): {"n": len(rr), "hoechstens_k": sum(1 for r in rr if r["S2"]["V"] <= k)} for k in M.KS for rr in [[r for r in rows if r["k"] == k and r["s"] == 5]]},
         "reparatur": {"roh_mittel": rd(M.mean(gr)), "roh_median": rd(M.median(gr)), "lokal_mittel": rd(M.mean(gp)), "lokal_median": rd(M.median(gp)), "lokal_max": rd(max(gp)),
                       "dV_lokal": rd(M.mean(r["repp"]["V"] - r["S2"]["V"] for r in rows)), "billiger_als_s2_roh": sum(1 for r in rows if r["rep"]["cost"] < r["S2"]["cost"] - 1e-9),
                       "billiger_als_s2_lokal": sum(1 for r in rows if r["repp"]["cost"] < r["S2"]["cost"] - 1e-9), "haupt_schon_zulaessig": sum(1 for r in rows if sum(r["haupt"]["ov"]) == 0)},
@@ -211,16 +217,19 @@ def hauptraster(rows):
     }
 
 
-# ------------------------------------------------------------------------------------------------ Kontrollen der Vormessung: M6, K2, K6 (Depot Rand)
+# ------------------------------------------------------------------------------------------------ Kontrollen der ersten Messreihe: M6, K2, K6 (Depot Rand)
 
-def orakel_block(rows):
+def orakel_block(rows, k, s):
+    """Kontrolle gegen das exakte Verfahren; k und Reserve gelten für die ganze Reihe (kp_sweep.job_m6: k = 2, Reserve 0 %; ap0_sweep.job_c2: k = 3, Reserve 5 %)."""
     g2 = [(r["S2"] - r["oracle_S2"]) / r["oracle_S2"] * 100 for r in rows]
     gh = [(r["haupt"] - r["oracle_haupt"]) / r["oracle_haupt"] * 100 for r in rows]
     below = sum(1 for r in rows if r["S2"] < r["oracle_S2"] - 1e-6) + sum(1 for r in rows if r["haupt"] < r["oracle_haupt"] - 1e-6)
     ex = [(r["oracle_S2"] - r["oracle_haupt"]) / r["oracle_haupt"] * 100 for r in rows]
     return {"n": len(rows), "luecke_s2_mittel": rd(M.mean(g2), 4), "luecke_s2_max": rd(max(g2), 4), "luecke_haupt_mittel": rd(M.mean(gh), 4), "luecke_haupt_max": rd(max(gh), 4),
             "unter_orakel": below, "luecke_gt0": sum(1 for g in g2 if g > 1e-9), "delta2_exakt_mittel": rd(M.mean(ex)), "delta2_exakt_gt0": sum(1 for e in ex if e > 1e-9),
-            "pruefer_fehler": sum(1 for r in rows if r["err"])}
+            "pruefer_fehler": sum(1 for r in rows if r["err"]),
+            "k": k, "reserve": s, "n_kunden": sorted({r["n"] for r in rows}), "beta": sorted({r["beta"] for r in rows}), "bei_optimum": sum(1 for g in g2 if g <= 1e-9),
+            "luecken_ueber_null": sorted(rd(g, 2) for g in g2 if g > 1e-9), "luecken_ueber_null_n_kunden": sorted({r["n"] for r, g in zip(rows, g2) if g > 1e-9})}
 
 
 def cl3(vals):
@@ -242,7 +251,7 @@ def k2_block(rows):
 
 
 def depot_block(main, k6, g):
-    """Depot Rand gegen Mitte: 72 Zellen (k = 3 aus der Vormessung K6, k = 5 aus AP 0 (g)), M2-Klassenwechsel."""
+    """Depot Rand gegen Mitte: 72 Zellen (k = 3 aus der ersten Messreihe K6, k = 5 aus der zweiten, Punkt g), M2-Klassenwechsel."""
     rand = g + k6
     cells = [c for c in M.main_cells() if c in {M.cellkey(r) for r in rand}]
     z, (c1, c2, _c3, _c4, _c5) = zellen(rand, cells)
@@ -262,7 +271,7 @@ def depot_block(main, k6, g):
             "wechsel_liste": [{"zelle": list(c), "mitte": cm2.get(c), "rand": c2[c]} for c in sorted(ch2)]}
 
 
-# ------------------------------------------------------------------------------------------------ AP 0: Mengenverteilungen (a1), Fixkosten (a2), Übergang (b), Suche (c1), Zeit (d), Plattform (e)
+# ------------------------------------------------------------------------------------------------ Zweite Messreihe: Mengenverteilungen (a1), Fixkosten (a2), Übergang (b), Suche (c1), Zeit (d), Plattform (e)
 
 def over_share(rows):
     return share(rows, lambda r: C.neben_ueberlast(r) > 0)
@@ -270,7 +279,7 @@ def over_share(rows):
 
 def a1_block(a1, main):
     ref_rows = [r for r in main if r["s"] == 0 and (r["n"], r["k"]) in ((20, 3), (40, 5))]
-    ref = {"n": len(ref_rows), "ueber100": rd(over_share([r for r in ref_rows if r["beta"] == 100])), "ueber200": rd(over_share([r for r in ref_rows if r["beta"] == 200])),
+    ref = {"n": len(ref_rows), "n100": len([r for r in ref_rows if r["beta"] == 100]), "ueber100": rd(over_share([r for r in ref_rows if r["beta"] == 100])), "ueber200": rd(over_share([r for r in ref_rows if r["beta"] == 200])),
            "median_d2": rd(M.median(d2s(ref_rows))), "mittel_d2_100": rd(M.mean(d2s([r for r in ref_rows if r["beta"] == 100])))}
     kenn, dist = [], {}
     for name in ("weit", "schief", "fast"):
@@ -285,8 +294,9 @@ def a1_block(a1, main):
         for rho in C.RHOS:
             for beta in (100, 125, 200):
                 rr = [r for r in rs if r["rho"] == rho and r["beta"] == beta]
-                je[f"{rho}|{beta}"] = {"n": len(rr), "ueber": rd(over_share(rr)), "d2_mittel": rd(M.mean(d2s(rr))), "d2_median": rd(M.median(d2s(rr)))}
-        dist[name] = {**k, "n": len(rs), "ueber100": rd(s100), "ueber200": rd(s200), "median_d2": rd(med), "mittel_d2_100": rd(m100), "d2": d2_block(rs),
+                je[f"{rho}|{beta}"] = {"n": len(rr), "ueber": rd(over_share(rr)), "d2_mittel": rd(M.mean(d2s(rr))), "d2_median": rd(M.median(d2s(rr))),
+                                       "d2_anteil_ge1": rd(sum(1 for d in d2s(rr) if d >= 1) / len(rr))}
+        dist[name] = {**k, "n": len(rs), "n100": len(b100), "ueber100": rd(s100), "ueber200": rd(s200), "median_d2": rd(med), "mittel_d2_100": rd(m100), "d2": d2_block(rs),
                       "rangkorrelation": {rho: rd(M.mean(r["spearman"] for r in rs if r["rho"] == rho), 3) for rho in C.RHOS},
                       "rep_luecke": rd(M.mean(C.gap_rep(r) for r in rs)), "fracht_luecke": rd(M.mean(C.gap_fracht(r) for r in rs)), "haupt_ueberladen": rd(share(rs, lambda r: sum(r["haupt"]["ov"]) > 0)),
                       "je_rho_beta": je}
@@ -303,14 +313,25 @@ def a1_block(a1, main):
         rs = [r for r in ref_rows if r["beta"] == 100 and r["rho"] == rho]
         sds = [sd_of(r) for r in rs]
         je_dist[f"std|{rho}"] = {"n": len(rs), "sd_mittel": rd(M.mean(sds), 3), "ueber": rd(over_share(rs)), "d2_mittel": rd(M.mean(d2s(rs)))}
-    pool = [(sd_of(r), C.neben_ueberlast(r) > 0, C.d2_of(r), r["dist"]) for r in a1 if r["beta"] == 100]
+    pool = [(sd_of(r), C.neben_ueberlast(r) > 0, C.d2_of(r), r["dist"], r["rho"]) for r in a1 if r["beta"] == 100]
     pool.sort(key=lambda t: t[0])
     t = len(pool) // 3
     terz = []
-    for nm, part in (("unteres Drittel", pool[:t]), ("mittleres Drittel", pool[t:2 * t]), ("oberes Drittel", pool[2 * t:])):
+    for ti, nm in enumerate(("unteres Drittel", "mittleres Drittel", "oberes Drittel")):
+        part = pool[ti * t:(ti + 1) * t] if ti < 2 else pool[2 * t:]
         terz.append({"name": nm, "n": len(part), "sd_von": rd(min(x[0] for x in part), 3), "sd_bis": rd(max(x[0] for x in part), 3),
-                     "ueber": rd(sum(1 for x in part if x[1]) / len(part)), "d2_mittel": rd(M.mean(x[2] for x in part))})
-    return {"ampel": M.ampel_a1(kenn), "referenz_std": ref, "verteilungen": dist, "streuung_der_dichte": {"je_verteilung_rho": je_dist, "terzile": terz, "n": len(pool)},
+                     "ueber": rd(sum(1 for x in part if x[1]) / len(part)), "d2_mittel": rd(M.mean(x[2] for x in part)),
+                     "verteilung": {d_: sum(1 for x in part if x[3] == d_) for d_ in ("weit", "schief", "fast")},
+                     "zusammenhang": {rho: sum(1 for x in part if x[4] == rho) for rho in C.RHOS}})
+    # Innerhalb jeder Verteilung: untere gegen obere Hälfte der Streuung (Beschreibung, nicht vorab festgelegt)
+    haelften = {}
+    for name in ("weit", "schief", "fast"):
+        part = sorted((x for x in pool if x[3] == name), key=lambda x: x[0])
+        h = len(part) // 2
+        low, high = part[:h], part[h:]
+        haelften[name] = {"n_je_haelfte": h, "ueber_niedrig": rd(sum(1 for x in low if x[1]) / len(low)), "ueber_hoch": rd(sum(1 for x in high if x[1]) / len(high)),
+                          "d2_niedrig": rd(M.mean(x[2] for x in low)), "d2_hoch": rd(M.mean(x[2] for x in high))}
+    return {"ampel": M.ampel_a1(kenn), "referenz_std": ref, "verteilungen": dist, "streuung_der_dichte": {"je_verteilung_rho": je_dist, "terzile": terz, "n": len(pool), "haelften_je_verteilung": haelften},
             "pruefer_fehler": sum(1 for r in a1 if any(r["err"].values()))}
 
 
@@ -393,6 +414,8 @@ def c1_block(c1, main):
     return {"ampel": M.ampel_c1(M.mean(impr), chg, M.mean(cdev)) if len(k5) == 54 and cs else "unvollständig", "n": len(c1), "n_k5": len(k5), "konsistent": same,
             "verbesserung_s2": rd(M.mean(impr), 4), "verbesserung_s2_max": rd(max(impr), 4), "verbesserung_haupt": rd(M.mean(imph), 4), "ueber_0_5": sum(1 for x in impr if x > 0.5),
             "klassenwechsel": chg, "zellen": len(byc), "lauf_c_n": len(cs), "lauf_c_abweichung_mittel": rd(M.mean(cdev), 4), "lauf_c_besser": cbetter, "lauf_c_beste_ersparnis": rd(cmax, 2),
+            "lauf_c_gleich": sum(1 for r in cs if abs(r["C_S2"] - r["B_S2"]) < 1e-9), "lauf_c_schlechter": sum(1 for r in cs if r["C_S2"] > r["B_S2"] + 1e-9),
+            "lauf_c_schlechter_max": rd(max((r["C_S2"] - r["B_S2"]) / r["B_S2"] * 100 for r in cs), 2), "lauf_c_k": {str(kk): sum(1 for r in cs if r["k"] == kk) for kk in (3, 5)},
             "k3_verbesserung_s2": rd(M.mean((r["A_S2"] - r["B_S2"]) / r["A_S2"] * 100 for r in k3), 4) if k3 else None, "pruefer_fehler": sum(1 for r in c1 if r["err"])}
 
 
@@ -441,7 +464,8 @@ def e_block(src):
         kosten_ident += same_cost
     kd = M.mean(dev) if dev else 0.0
     return {"ampel": M.ampel_e(ident, len(keys), kosten_ident, kd, stream_ok) if len(keys) == 24 else "unvollständig", "n": len(keys), "identisch": ident, "kosten_identisch": kosten_ident,
-            "kostenabweichung_mittel": rd(kd, 4), "strom_identisch": stream_ok, "windows_python": W["python"], "linux_python": L["python"]}
+            "kostenabweichung_mittel": rd(kd, 4), "strom_identisch": stream_ok, "windows_python": W["python"], "linux_python": L["python"], "windows_platform": W["platform"], "linux_platform": L["platform"], "cpu_count": W["cpu_count"],
+            "cpu_count_linux": L["cpu_count"]}
 
 
 def f_block(rows):
@@ -495,15 +519,16 @@ def build(src, presets="rechnen", old=None):
     haupt = hauptraster(main)
     res = {
         "version": 1,
-        "quelle": "Messreihen messreihe_kapazitaeten (Vormessung) und messreihe_kapazitaeten_ap0 (AP 0) in tourenplanung-planung; Rohdaten liegen nicht im Repo; erzeugt von tools/dump_results.py",
+        "quelle": "erste Messreihe (Ordner messreihe_kapazitaeten) und zweite Messreihe (Ordner messreihe_kapazitaeten_ap0) in tourenplanung-planung; Rohdaten liegen nicht im Repo; erzeugt von tools/dump_results.py",
         "zaehlung": {"hauptraster": len(main), "depot_rand_k3": len(k6), "n1": len(n1), "m6": len(m6), "k2": len(k2), "a1": len(a1), "a2": len(a2), "b": len(b), "c1": len(c1), "c2": len(c2),
                      "d": len(dd), "f": len(f), "g": len(g)},
         "raster": {"n": list(M.NS), "k": list(M.KS), "rho": list(C.RHOS), "beta": list(M.BETAS), "beta_fein": list(M.BETAS_ALL), "reserve": list(M.SS), "instanzen_je_zelle": M.N_INST,
                    "fixkosten": C.F0, "iterationen": C.ITERS, "seed_hauptraster": M.SEED_MAIN},
         "hauptraster": haupt,
+        "hauptdimension": {"masse": sum(1 for r in main + k6 + n1 + a1 + a2 + b + g if r["main"] == "m"), "n": len(main + k6 + n1 + a1 + a2 + b + g)},
         "depot_rand": depot_block(main, k6, g),
-        "orakel_m6": orakel_block(m6),
-        "orakel_c2": orakel_block(c2),
+        "orakel_m6": orakel_block(m6, 2, 0),
+        "orakel_c2": orakel_block(c2, 3, 5),
         "suche_k2": k2_block(k2),
         "mengenverteilungen": a1_block(a1, main),
         "fixkosten": a2_block(a2, main),

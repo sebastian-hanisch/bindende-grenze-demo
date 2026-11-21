@@ -90,10 +90,10 @@ def evidenz(res, n, k, rho, beta, s, depot, dist):
         if beta in K.BETA_GRID and s == 0:
             v = res["mengenverteilungen"]["verteilungen"][dist]["je_rho_beta"].get(f"{rho}|{beta}")
             if v:
-                out.update(art="verteilung", m=v["n"], ueber=v["ueber"], d2_mittel=v["d2_mittel"], d2_median=v["d2_median"],
+                out.update(art="verteilung", m=v["n"], ueber=v["ueber"], d2_mittel=v["d2_mittel"], d2_median=v["d2_median"], d2_ge1=v["d2_anteil_ge1"],
                            beschreibung=f"Gruppe der Mengenverteilung „{K.DIST_LABEL[dist]}“ ({K.RHO_LABEL[rho]}, β = {beta_text(beta)}, Reserve 0 %, Depot Mitte; nur 20 Kunden mit 3 und 40 Kunden mit 5 Ladungen, {v['n']} Instanzen)",
                            hinweis="Für die Mengenverteilung liegen nur Überlast und Preis vor, nicht die Reparatur und die Faustregel." + (" Die Gruppe gilt für Depot Mitte." if depot != "mitte" else ""))
-                out["klasse"] = {"m1": klasse_m1(v["ueber"]), "m2": None, "m4": None, "m5": None}
+                out["klasse"] = {"m1": klasse_m1(v["ueber"]), "m2": klasse_m2(v["d2_mittel"], v["d2_anteil_ge1"]), "m4": None, "m5": None}
                 return out
         out["hinweis"] = (f"Für die Mengenverteilung „{K.DIST_LABEL[dist]}“ gibt es nur Gruppen bei β ∈ {{1,00; 1,25; 2,00}}, Reserve 0 % und Depot Mitte; "
                           "für diese Einstellung gibt es keine Zelle der Messreihe.")
@@ -190,6 +190,9 @@ def verdict_instanz(rec):
         worst = max(u for _, u in over)
         return ("warning", f"Plant man nur mit der Hauptdimension ({dim_text(rec['main'])}), überlädt die Lösung in **{len(over)} von {V} Touren** die Nebendimension ({neben}), im ungünstigsten Fall "
                            f"mit {fshare(worst, 0)} der Kapazität. Mit beiden Kapazitäten kostet die Lösung {fpct(d2)} mehr (Δ2; {rec['S2']['V'] - rec['haupt']['V']:+d} Fahrzeuge).")
+    if d2 > 1e-9:
+        return ("info", f"In dieser Instanz ist die Lösung der Hauptdimension ({dim_text(rec['main'])}) auch in der Nebendimension ({neben}) zulässig; die Suche mit beiden Kapazitäten fand aber eine um "
+                        f"{fpct(d2)} teurere Lösung (Δ2). Das ist Streuung der Suche, kein Preis der zweiten Kapazität. Das sagt über andere Instanzen nichts.")
     return ("success", f"In dieser Instanz ist die Lösung der Hauptdimension ({dim_text(rec['main'])}) auch in der Nebendimension ({neben}) zulässig: die zweite Kapazität kostet hier nichts "
                        f"(Δ2 = {fpct(d2)}). Das sagt über andere Instanzen nichts.")
 
@@ -300,3 +303,15 @@ def verfahren_rows(rec):
             rows.append({"key": key, "Verfahren": name, "Kosten": rec[key]["cost"], "Fahrzeuge": rec[key]["V"], "Lücke zu S2": None if key == "S2" else gap_to_s2(rec, key),
                          "zulässig in beiden Kapazitäten": ueberlast_text(rec, key)})
     return rows
+
+
+def vor_beta_stern(punkte, rho, s, bstar):
+    """Die gemessene Stufe unmittelbar unter β* (Prozent) für den Zusammenhang `rho` und die Reserve `s`: (β, Anteil mit Überlast, Instanzen) oder None.
+    Zwischen dieser Stufe und β* ist nichts gemessen; der Übergang kann dazwischen liegen."""
+    if bstar is None:
+        return None
+    unter = [p for p in punkte if p["rho"] == rho and p["s"] == s and p["beta"] < bstar]
+    if not unter:
+        return None
+    p = max(unter, key=lambda q: q["beta"])
+    return p["beta"], p["ueber"], p["n"]

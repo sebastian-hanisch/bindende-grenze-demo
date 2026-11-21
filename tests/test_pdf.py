@@ -27,3 +27,15 @@ def test_pdf_fuer_eine_live_instanz_ohne_und_mit_faustregeln():
         rec, quelle = L.record(st, mit_faust=mit)
         data = PDF.build_pdf(st, rec, quelle)
         assert data[:5] == b"%PDF-" and len(data) > 1500
+
+
+def test_pdf_zulaessigkeit_nennt_die_ueberlast_je_dimension():
+    """Die Zulässigkeit im PDF steht für BEIDE Kapazitäten (Überlast je Tour), nicht nur für die Prüferliste: die halbe Summe und die Haupt-Lösung des ersten Presets überladen Touren."""
+    st = L.settings_from_preset(list(K.PRESETS.values())[0])
+    rec, _ = L.record(st, mit_faust=True)
+    zeilen = {z.split(":")[0]: z for z in PDF.verfahren_zeilen(rec)}
+    assert any("nicht zulässig: Masse in" in z and "überladen" in z for z in zeilen.values())            # die halbe Summe überlädt die Masse
+    haupt = zeilen["Haupt-Lösung (nur die Hauptdimension)"]
+    assert "nicht zulässig: Volumen in" in haupt and "zulässig;" not in haupt
+    assert zeilen["Suche mit beiden Kapazitäten (S2)"].endswith("zulässig in beiden Kapazitäten.")
+    assert zeilen["Faustregel größte normierte Last"].endswith("zulässig in beiden Kapazitäten.")

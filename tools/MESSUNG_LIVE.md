@@ -16,4 +16,4 @@ Konfigurationen (je zwei Läufe): 20 Kunden: (k = 3, unabhängig, β = 1,15, Dep
 Folge für den Live-Umfang: beide Größen (20 und 40 Kunden) rechnen den Kern live (Spinner mit Zeitangabe), die Faustregeln nur auf Knopfdruck; die fünf Presets sind gespeichert und erscheinen sofort mit allen sieben Lösungen.
 Die Zeiten in der App sind als „lokal gemessen“ gekennzeichnet und keine Zusage für Streamlit Cloud (dort nach dem Deploy messen).
 
-Weitere Zeitangaben (AP 0, Punkt d, Rechner teils unter fremder Last): Live-Paket bei 40 Kunden Prozesszeit im Mittel 5,16 s (höchstens 5,86 s), Wanduhr im Mittel 5,72 s (höchstens 6,6 s); bei 20 Kunden Prozesszeit im Mittel 2,12 s.
+Weitere Zeitangaben (zweite Messreihe, Punkt d, Rechner teils unter fremder Last): Live-Paket bei 40 Kunden Prozesszeit im Mittel 5,16 s (höchstens 5,86 s), Wanduhr im Mittel 5,72 s (höchstens 6,6 s); bei 20 Kunden Prozesszeit im Mittel 2,12 s.
