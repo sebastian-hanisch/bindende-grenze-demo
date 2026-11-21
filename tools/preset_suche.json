@@ -1,0 +1,889 @@
+{
+ "bereich": [
+  850000,
+  850199
+ ],
+ "gewaehlt": [
+  {
+   "kandidat_nr": 3,
+   "name": "Grenzfall (unabhängig, β = 1,15)",
+   "ok_seeds": [
+    850002,
+    850004,
+    850009,
+    850011,
+    850013
+   ],
+   "preset": 1,
+   "seed": 850002
+  },
+  {
+   "kandidat_nr": 1,
+   "name": "Beide Grenzen gleich knapp (gegenläufig, β = 1,00)",
+   "ok_seeds": [
+    850000,
+    850012,
+    850022,
+    850029,
+    850031
+   ],
+   "preset": 2,
+   "seed": 850000
+  },
+  {
+   "kandidat_nr": 2,
+   "name": "Eine Grenze reicht (β = 2,00)",
+   "ok_seeds": [
+    850001,
+    850002,
+    850003,
+    850004,
+    850005
+   ],
+   "preset": 3,
+   "seed": 850001
+  },
+  {
+   "kandidat_nr": 4,
+   "name": "Gleichlauf (β = 1,15)",
+   "ok_seeds": [
+    850000,
+    850001,
+    850002,
+    850003,
+    850004
+   ],
+   "preset": 4,
+   "seed": 850003
+  },
+  {
+   "kandidat_nr": 5,
+   "name": "Gegenläufig (β = 1,15)",
+   "ok_seeds": [
+    850002,
+    850003,
+    850004,
+    850006,
+    850010
+   ],
+   "preset": 5,
+   "seed": 850004
+  }
+ ],
+ "regel": "(vor der Suche festgelegt, siehe tools/PRESET_SWEEP.md):\n  1. Je Preset werden die Kandidaten 850000, 850001, ... der Reihe nach mit dem Kern der Demo gerechnet (Depot Mitte, Reserve 0 %, Fixkosten 250, 1 000 Iterationen) und gegen das\n     Kriterium des Presets (bdg_messreihe.preset_ok) geprüft; die Suche eines Presets endet nach fünf Treffern oder nach 200 Kandidaten.\n  2. Ein Preset nimmt den ersten Treffer, dessen Zufalls-Seed in keinem Preset mit kleinerer Nummer vorkommt (jeder Zufalls-Seed erscheint in höchstens einem Preset, damit nicht zwei\n     Presets dieselben Orte und Massen zeigen).\n  3. „Kandidatennummer“ ist die Stelle des gewählten Zufalls-Seeds in der Reihe der Kandidaten (850000 = 1).",
+ "suche": [
+  {
+   "name": "Grenzfall (unabhängig, β = 1,15)",
+   "ok_seeds": [
+    850002,
+    850004,
+    850009,
+    850011,
+    850013
+   ],
+   "preset": 1,
+   "tried": [
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 7.824,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850000,
+     "spearman": -0.224,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 15.177,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850001,
+     "spearman": 0.0938,
+     "zul": true
+    },
+    {
+     "d2": 3.39,
+     "dV": 1,
+     "gap_fracht": 1.639,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": true,
+     "seed": 850002,
+     "spearman": 0.1011,
+     "zul": false
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 4.232,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850003,
+     "spearman": -0.6145,
+     "zul": true
+    },
+    {
+     "d2": 4.052,
+     "dV": 0,
+     "gap_fracht": 12.263,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": true,
+     "seed": 850004,
+     "spearman": 0.03,
+     "zul": false
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 8.638,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850005,
+     "spearman": 0.0151,
+     "zul": true
+    },
+    {
+     "d2": 0.125,
+     "dV": 0,
+     "gap_fracht": 4.907,
+     "gap_rep": 1.605,
+     "ok": false,
+     "over": true,
+     "seed": 850006,
+     "spearman": -0.3913,
+     "zul": false
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 0.931,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850007,
+     "spearman": 0.2698,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 10.351,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850008,
+     "spearman": -0.5416,
+     "zul": true
+    },
+    {
+     "d2": 0.796,
+     "dV": 0,
+     "gap_fracht": 2.778,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": true,
+     "seed": 850009,
+     "spearman": 0.0333,
+     "zul": false
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 6.46,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850010,
+     "spearman": 0.1498,
+     "zul": true
+    },
+    {
+     "d2": 0.945,
+     "dV": 0,
+     "gap_fracht": 4.411,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": true,
+     "seed": 850011,
+     "spearman": -0.2977,
+     "zul": false
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 4.875,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850012,
+     "spearman": 0.5377,
+     "zul": true
+    },
+    {
+     "d2": 5.437,
+     "dV": 1,
+     "gap_fracht": 3.039,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": true,
+     "seed": 850013,
+     "spearman": 0.0517,
+     "zul": false
+    }
+   ]
+  },
+  {
+   "name": "Beide Grenzen gleich knapp (gegenläufig, β = 1,00)",
+   "ok_seeds": [
+    850000,
+    850012,
+    850022,
+    850029,
+    850031
+   ],
+   "preset": 2,
+   "tried": [
+    {
+     "d2": 12.776,
+     "dV": 1,
+     "gap_fracht": 15.246,
+     "gap_rep": 22.233,
+     "ok": true,
+     "over": true,
+     "seed": 850000,
+     "spearman": -0.8576,
+     "zul": false
+    },
+    {
+     "d2": 1.264,
+     "dV": 0,
+     "gap_fracht": 24.074,
+     "gap_rep": 0.772,
+     "ok": false,
+     "over": true,
+     "seed": 850001,
+     "spearman": -0.9222,
+     "zul": false
+    },
+    {
+     "d2": 7.301,
+     "dV": 0,
+     "gap_fracht": 4.645,
+     "gap_rep": 7.913,
+     "ok": false,
+     "over": true,
+     "seed": 850002,
+     "spearman": -0.8744,
+     "zul": false
+    },
+    {
+     "d2": 6.329,
+     "dV": 0,
+     "gap_fracht": 13.12,
+     "gap_rep": 1.414,
+     "ok": false,
+     "over": true,
+     "seed": 850003,
+     "spearman": -0.9207,
+     "zul": false
+    },
+    {
+     "d2": 7.624,
+     "dV": 0,
+     "gap_fracht": 20.394,
+     "gap_rep": 7.304,
+     "ok": false,
+     "over": true,
+     "seed": 850004,
+     "spearman": -0.8399,
+     "zul": false
+    },
+    {
+     "d2": 12.452,
+     "dV": 0,
+     "gap_fracht": 12.83,
+     "gap_rep": 3.247,
+     "ok": false,
+     "over": true,
+     "seed": 850005,
+     "spearman": -0.8744,
+     "zul": false
+    },
+    {
+     "d2": 2.703,
+     "dV": 0,
+     "gap_fracht": 18.622,
+     "gap_rep": 5.988,
+     "ok": false,
+     "over": true,
+     "seed": 850006,
+     "spearman": -0.9357,
+     "zul": false
+    },
+    {
+     "d2": 2.764,
+     "dV": 0,
+     "gap_fracht": 12.896,
+     "gap_rep": 0.347,
+     "ok": false,
+     "over": true,
+     "seed": 850007,
+     "spearman": -0.7583,
+     "zul": false
+    },
+    {
+     "d2": 8.596,
+     "dV": 0,
+     "gap_fracht": 14.875,
+     "gap_rep": 0.448,
+     "ok": false,
+     "over": true,
+     "seed": 850008,
+     "spearman": -0.9439,
+     "zul": false
+    },
+    {
+     "d2": 7.677,
+     "dV": 0,
+     "gap_fracht": 20.392,
+     "gap_rep": 6.582,
+     "ok": false,
+     "over": true,
+     "seed": 850009,
+     "spearman": -0.8416,
+     "zul": false
+    },
+    {
+     "d2": 4.755,
+     "dV": 0,
+     "gap_fracht": 17.281,
+     "gap_rep": 4.797,
+     "ok": false,
+     "over": true,
+     "seed": 850010,
+     "spearman": -0.9295,
+     "zul": false
+    },
+    {
+     "d2": 13.05,
+     "dV": 0,
+     "gap_fracht": 5.096,
+     "gap_rep": 0.451,
+     "ok": false,
+     "over": true,
+     "seed": 850011,
+     "spearman": -0.8234,
+     "zul": false
+    },
+    {
+     "d2": 3.738,
+     "dV": 1,
+     "gap_fracht": 9.394,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": true,
+     "seed": 850012,
+     "spearman": -0.6266,
+     "zul": false
+    },
+    {
+     "d2": 2.082,
+     "dV": 0,
+     "gap_fracht": 11.309,
+     "gap_rep": 1.648,
+     "ok": false,
+     "over": true,
+     "seed": 850013,
+     "spearman": -0.8531,
+     "zul": false
+    },
+    {
+     "d2": 6.027,
+     "dV": 0,
+     "gap_fracht": 14.888,
+     "gap_rep": 7.216,
+     "ok": false,
+     "over": true,
+     "seed": 850014,
+     "spearman": -0.9092,
+     "zul": false
+    },
+    {
+     "d2": 8.58,
+     "dV": 0,
+     "gap_fracht": 13.819,
+     "gap_rep": 8.604,
+     "ok": false,
+     "over": true,
+     "seed": 850015,
+     "spearman": -0.9019,
+     "zul": false
+    },
+    {
+     "d2": 4.36,
+     "dV": 0,
+     "gap_fracht": 16.052,
+     "gap_rep": 0.171,
+     "ok": false,
+     "over": true,
+     "seed": 850016,
+     "spearman": -0.8888,
+     "zul": false
+    },
+    {
+     "d2": 8.735,
+     "dV": 0,
+     "gap_fracht": 30.631,
+     "gap_rep": 5.901,
+     "ok": false,
+     "over": true,
+     "seed": 850017,
+     "spearman": -0.8821,
+     "zul": false
+    },
+    {
+     "d2": 9.574,
+     "dV": 0,
+     "gap_fracht": 6.235,
+     "gap_rep": 3.334,
+     "ok": false,
+     "over": true,
+     "seed": 850018,
+     "spearman": -0.8733,
+     "zul": false
+    },
+    {
+     "d2": 12.42,
+     "dV": 0,
+     "gap_fracht": 11.941,
+     "gap_rep": 4.051,
+     "ok": false,
+     "over": true,
+     "seed": 850019,
+     "spearman": -0.8951,
+     "zul": false
+    },
+    {
+     "d2": 11.194,
+     "dV": 0,
+     "gap_fracht": 14.907,
+     "gap_rep": 4.531,
+     "ok": false,
+     "over": true,
+     "seed": 850020,
+     "spearman": -0.9001,
+     "zul": false
+    },
+    {
+     "d2": 3.73,
+     "dV": 0,
+     "gap_fracht": 12.454,
+     "gap_rep": 7.477,
+     "ok": false,
+     "over": true,
+     "seed": 850021,
+     "spearman": -0.8748,
+     "zul": false
+    },
+    {
+     "d2": 3.803,
+     "dV": 1,
+     "gap_fracht": 16.537,
+     "gap_rep": 5.695,
+     "ok": true,
+     "over": true,
+     "seed": 850022,
+     "spearman": -0.9475,
+     "zul": false
+    },
+    {
+     "d2": 5.638,
+     "dV": 0,
+     "gap_fracht": 11.666,
+     "gap_rep": 6.223,
+     "ok": false,
+     "over": true,
+     "seed": 850023,
+     "spearman": -0.932,
+     "zul": false
+    },
+    {
+     "d2": 3.745,
+     "dV": 0,
+     "gap_fracht": 10.351,
+     "gap_rep": 1.526,
+     "ok": false,
+     "over": true,
+     "seed": 850024,
+     "spearman": -0.8377,
+     "zul": false
+    },
+    {
+     "d2": 10.585,
+     "dV": 0,
+     "gap_fracht": 14.112,
+     "gap_rep": 7.085,
+     "ok": false,
+     "over": true,
+     "seed": 850025,
+     "spearman": -0.8655,
+     "zul": false
+    },
+    {
+     "d2": 3.623,
+     "dV": 0,
+     "gap_fracht": 17.012,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": true,
+     "seed": 850026,
+     "spearman": -0.7813,
+     "zul": false
+    },
+    {
+     "d2": 9.97,
+     "dV": 0,
+     "gap_fracht": 13.699,
+     "gap_rep": 7.361,
+     "ok": false,
+     "over": true,
+     "seed": 850027,
+     "spearman": -0.8588,
+     "zul": false
+    },
+    {
+     "d2": 11.121,
+     "dV": 0,
+     "gap_fracht": 23.706,
+     "gap_rep": 3.169,
+     "ok": false,
+     "over": true,
+     "seed": 850028,
+     "spearman": -0.8253,
+     "zul": false
+    },
+    {
+     "d2": 8.724,
+     "dV": 1,
+     "gap_fracht": 17.953,
+     "gap_rep": 0.959,
+     "ok": true,
+     "over": true,
+     "seed": 850029,
+     "spearman": -0.9314,
+     "zul": false
+    },
+    {
+     "d2": 4.98,
+     "dV": 0,
+     "gap_fracht": 19.422,
+     "gap_rep": 1.609,
+     "ok": false,
+     "over": true,
+     "seed": 850030,
+     "spearman": -0.8755,
+     "zul": false
+    },
+    {
+     "d2": 5.266,
+     "dV": 1,
+     "gap_fracht": 18.433,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": true,
+     "seed": 850031,
+     "spearman": -0.8593,
+     "zul": false
+    }
+   ]
+  },
+  {
+   "name": "Eine Grenze reicht (β = 2,00)",
+   "ok_seeds": [
+    850001,
+    850002,
+    850003,
+    850004,
+    850005
+   ],
+   "preset": 3,
+   "tried": [
+    {
+     "d2": 2.672,
+     "dV": 1,
+     "gap_fracht": 0.0,
+     "gap_rep": -2.603,
+     "ok": false,
+     "over": false,
+     "seed": 850000,
+     "spearman": -0.2593,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 6.375,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850001,
+     "spearman": 0.1884,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 3.139,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850002,
+     "spearman": -0.0421,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 1.528,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850003,
+     "spearman": -0.3547,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 5.209,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850004,
+     "spearman": -0.0136,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 5.79,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850005,
+     "spearman": -0.0487,
+     "zul": true
+    }
+   ]
+  },
+  {
+   "name": "Gleichlauf (β = 1,15)",
+   "ok_seeds": [
+    850000,
+    850001,
+    850002,
+    850003,
+    850004
+   ],
+   "preset": 4,
+   "tried": [
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 6.042,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850000,
+     "spearman": 0.8121,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 10.367,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850001,
+     "spearman": 0.8866,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 3.39,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850002,
+     "spearman": 0.8302,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 1.433,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850003,
+     "spearman": 0.8348,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 6.514,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": false,
+     "seed": 850004,
+     "spearman": 0.8688,
+     "zul": true
+    }
+   ]
+  },
+  {
+   "name": "Gegenläufig (β = 1,15)",
+   "ok_seeds": [
+    850002,
+    850003,
+    850004,
+    850006,
+    850010
+   ],
+   "preset": 5,
+   "tried": [
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 10.658,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850000,
+     "spearman": -0.8576,
+     "zul": true
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 19.241,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850001,
+     "spearman": -0.9222,
+     "zul": true
+    },
+    {
+     "d2": 3.39,
+     "dV": 1,
+     "gap_fracht": 7.236,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": true,
+     "seed": 850002,
+     "spearman": -0.8744,
+     "zul": false
+    },
+    {
+     "d2": 1.281,
+     "dV": 0,
+     "gap_fracht": 3.313,
+     "gap_rep": 7.774,
+     "ok": true,
+     "over": true,
+     "seed": 850003,
+     "spearman": -0.9207,
+     "zul": false
+    },
+    {
+     "d2": 4.052,
+     "dV": 0,
+     "gap_fracht": 19.199,
+     "gap_rep": 7.113,
+     "ok": true,
+     "over": true,
+     "seed": 850004,
+     "spearman": -0.8399,
+     "zul": false
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 9.815,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850005,
+     "spearman": -0.8744,
+     "zul": true
+    },
+    {
+     "d2": 1.716,
+     "dV": 0,
+     "gap_fracht": 9.661,
+     "gap_rep": 0.0,
+     "ok": true,
+     "over": true,
+     "seed": 850006,
+     "spearman": -0.9357,
+     "zul": false
+    },
+    {
+     "d2": 0.542,
+     "dV": 0,
+     "gap_fracht": 2.242,
+     "gap_rep": 1.277,
+     "ok": false,
+     "over": true,
+     "seed": 850007,
+     "spearman": -0.7583,
+     "zul": false
+    },
+    {
+     "d2": 0.0,
+     "dV": 0,
+     "gap_fracht": 13.931,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": false,
+     "seed": 850008,
+     "spearman": -0.9439,
+     "zul": true
+    },
+    {
+     "d2": 0.796,
+     "dV": 0,
+     "gap_fracht": 6.482,
+     "gap_rep": 0.0,
+     "ok": false,
+     "over": true,
+     "seed": 850009,
+     "spearman": -0.8416,
+     "zul": false
+    },
+    {
+     "d2": 2.423,
+     "dV": 0,
+     "gap_fracht": 9.954,
+     "gap_rep": 4.55,
+     "ok": true,
+     "over": true,
+     "seed": 850010,
+     "spearman": -0.9295,
+     "zul": false
+    }
+   ]
+  }
+ ]
+}
