@@ -1,7 +1,6 @@
 # Gewicht oder Volumen: welche Grenze bindet? – Streamlit-Demo
 
-<!-- Live-Link folgt nach dem Deploy: direkt hierher setzen (Leerzeile davor und danach):
-**[→ Demo live ausprobieren](https://sebastianhanisch-bindende-grenze-demo.streamlit.app/)** -->
+**[→ Demo live ausprobieren](https://sebastianhanisch-bindende-grenze-demo.streamlit.app/)**
 
 Fall-Demo für die Website „Sebastian Hanisch – Operations Research und Machine Learning“ (`demos.html`, Gruppe „Transport & Tourenplanung“). Ein Fahrzeug ist durch **Masse** und **Volumen** begrenzt. Die Demo fragt: **Wann reicht es, nur mit einer der beiden Zahlen zu planen, und was kostet es, wenn man die zweite Grenze ignoriert und die Lösung nachträglich zulässig machen muss?** Sie zeigt eine Instanz live (Suche mit beiden Kapazitäten, Planung nur mit der Hauptdimension, Reparatur; die Faustregeln auf Knopfdruck) und stützt jede Aussage auf **vorgerechnete Messreihen** über Zufallsinstanzen.
 
