@@ -10,6 +10,11 @@ Lauffähig mit: streamlit run app.py
 import pandas as pd
 import streamlit as st
 
+# ruff: noqa: E402  (die Hilfsimporte stehen absichtlich hinter dem ersten Aufruf von modul_frisch)
+import modul_frisch
+
+modul_frisch.aktualisieren(__file__)      # vor den Hilfsimporten: nach einem Update neu laden, bevor einzelne Namen importiert werden
+
 import bdg_constants as K
 import bdg_evaluation as E
 import bdg_layout as LAY
@@ -20,9 +25,8 @@ import bdg_results as R
 import bdg_stories as ST
 import bdg_texts as T
 import bdg_visualization as V
-import modul_frisch
 
-modul_frisch.aktualisieren(__file__)      # geänderte Hilfsmodule nach einem Update neu laden (die Cloud behält sie sonst bis zum Neustart)
+modul_frisch.aktualisieren(__file__)      # zweiter Aufruf: Stand der eben erst geladenen Hilfsmodule merken
 
 st.set_page_config(page_title="Gewicht oder Volumen – Sebastian Hanisch", layout="wide")
 
