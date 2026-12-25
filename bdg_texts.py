@@ -26,7 +26,7 @@ ASSUMPTIONS_MARKDOWN = """
 | Raster | 8 Instanzen je Zelle (n, k, Zusammenhang, β, Reserve). Das Depot in der Mitte oder am Rand (je 72 Zellen); das feine β-Raster nur als Gruppe mit n und k zusammengelegt, die Mengenverteilungen nur für 20 Kunden mit 3 und 40 Kunden mit 5 Ladungen (beide nur Depot Mitte). Eine Zelle mit 8 Instanzen ist grob. |
 | Die Suche ist keine Optimalität | Gegen das exakte Verfahren geprüft nur bis 12 Kunden (erste Reihe mit 2 Ladungen und Reserve 0 %, zweite mit 3 Ladungen und Reserve 5 %; β = 1,00 und 2,00; Depot Mitte); bei 40 Kunden sind Kosten eine Obergrenze des Optimums, ein fünffach längerer Lauf findet im Mittel etwas Besseres. |
 | Der Preis ist ein Quotient zweier Näherungen | Δ2 ≥ 0 gilt durch den Start der Haupt-Lösung aus S2, das ist Bauart. Die Reparatur ist in einzelnen Instanzen billiger als S2: dort war S2 nicht optimal (die Suche ist nicht exakt). |
-| Kein zeitgleicher Vergleich | Reparatur startet aus der Haupt-Lösung, S2 und die Faustregeln starten kalt. Die Tabelle ist keine Rangfolge der Rechenzeit. |
+| Kein zeitgleicher Vergleich | Reparatur startet aus der Haupt-Lösung, S2 und die Faustregeln starten kalt. Die Haupt-Lösung startet aus der besseren von Savings- und S2-Lösung, die Reparatur kann also von der Vorarbeit der S2-Suche profitieren (wie viel, ist nicht gemessen). Die Tabelle ist keine Rangfolge der Rechenzeit. |
 | Zeiten | Alle Rechenzeiten sind lokal gemessen (Wanduhr, ein Prozess, teils unter fremder Last); auf Streamlit Cloud sind sie nicht gemessen. |
 """
 

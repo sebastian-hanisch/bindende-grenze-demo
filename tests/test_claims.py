@@ -224,7 +224,9 @@ def test_claim_kennzahlen():
               f"beim Masse-Füllgrad in {E.fshare(w_m)} von {n_m} ({E.fshare(i_m)})", f"beim Volumen-Füllgrad in {E.fshare(w_v)} von {n_v} ({E.fshare(i_v)})",
               f"Bezugsgröße sind Instanzen ohne Gleichstand ({alle - n_b} von {alle} sind ausgeschlossen")
     assert E.fshare(m3b["bindende Auslastung"]["wechsel"] / alle) == "13 %" and alle - n_b == 388
-    assert "Bezugsgröße sind die Instanzen, in denen sich die drei Lösungen in Kosten und Kennzahl unterscheiden" in APP
+    # Ausschlussregel wie in tools/dump_results.py: nur ein Gleichstand an der Spitze (billigste Lösung oder höchste Kennzahl) schließt eine Instanz aus
+    assert "Bezugsgröße sind die Instanzen, in denen genau eine der drei Lösungen die billigste ist und genau eine den höchsten Wert der Kennzahl hat" in APP
+    enthalten("weil die beiden billigsten der drei Lösungen gleich teuer sind oder die beiden höchsten Werte der Kennzahl gleich sind")
     assert [E.fshare(x) for x in (w_b, i_b, w_m, i_m, w_v, i_v)] == ["41 %", "33 %", "31 %", "26 %", "22 %", "15 %"]
 
 

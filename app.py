@@ -298,7 +298,7 @@ st.caption(f"Lücke = (Kosten des Verfahrens − Kosten von S2) / Kosten von S2.
            f"{E.fpct(rp['lokal_mittel'], 2)} über S2 (Median {E.fpct(rp['lokal_median'], 2)}, roh im Mittel {E.fpct(rp['roh_mittel'], 2)}); in {rp['haupt_schon_zulaessig']} Instanzen ist die Haupt-Lösung schon zulässig. "
            f"Die Faustregel „größte normierte Last“ liegt im Mittel {E.fpct(fr['mehrkosten_mittel'], 2)} über S2 (Median {E.fpct(fr['mehrkosten_median'], 2)}); sie braucht in {fr['mehr_fahrzeuge']} Instanzen mehr Fahrzeuge. "
            f"Die „halbe Summe“ ist nur in {fr['summe_zulaessig']} von {H['n_instanzen']} Instanzen zulässig. In {rp['billiger_als_s2_lokal']} (Reparatur) bzw. {fr['billiger_als_s2']} (Faustregel) Instanzen ist das Verfahren billiger als S2: "
-           "dort war S2 nicht optimal (die Suche ist nicht exakt). Die Verfahren hatten nicht denselben Rechenaufwand (die Reparatur startet aus der Haupt-Lösung, S2 und die Faustregeln starten kalt), eine Rangfolge ist das nicht. "
+           "dort war S2 nicht optimal (die Suche ist nicht exakt). Die Verfahren hatten nicht denselben Rechenaufwand (die Reparatur startet aus der Haupt-Lösung, S2 und die Faustregeln starten kalt), eine Rangfolge ist das nicht. Die Haupt-Lösung startet ihrerseits aus der besseren von Savings- und S2-Lösung; wie sehr die Reparatur davon profitiert, ist nicht gemessen. "
            "Der Praxisbegriff „frachtpflichtiges Gewicht“ (das größere von Gewicht und volumetrischem Gewicht, so in der Luftfracht) ist nicht dasselbe; die Faustregel hier normiert je Kunde und begrenzt die Summe.")
 
 # --- Kernfrage 4 ---------------------------------------------------------------------------------------------------------------------------
@@ -309,7 +309,7 @@ w_b, i_b = E.kennzahl_anteile(m3b, "bindende Auslastung")
 w_m, i_m = E.kennzahl_anteile(m3b, "Masse-Füllgrad")
 w_v, i_v = E.kennzahl_anteile(m3b, "Volumen-Füllgrad")
 N_ALL = H["n_instanzen"]
-st.info(f"Wer Lösungen nach einer Auslastungszahl wählt, wählt nicht immer die billigste. Bezugsgröße sind die Instanzen, in denen sich die drei Lösungen in Kosten und Kennzahl unterscheiden "
+st.info(f"Wer Lösungen nach einer Auslastungszahl wählt, wählt nicht immer die billigste. Bezugsgröße sind die Instanzen, in denen genau eine der drei Lösungen die billigste ist und genau eine den höchsten Wert der Kennzahl hat "
         f"({m3b['bindende Auslastung']['n']} bei der bindenden Auslastung, {m3b['Masse-Füllgrad']['n']} beim Masse-Füllgrad, {m3b['Volumen-Füllgrad']['n']} beim Volumen-Füllgrad von {N_ALL}): "
         f"nach der mittleren bindenden Auslastung ist die beste Lösung in {E.fshare(w_b)} dieser Instanzen nicht die kostenbeste ({E.fshare(m3b['bindende Auslastung']['wechsel'] / N_ALL)} aller {N_ALL}), "
         f"nach dem Masse-Füllgrad in {E.fshare(w_m)}, nach dem Volumen-Füllgrad in {E.fshare(w_v)} (Rangwechsel); sie kostet dabei in {E.fshare(i_b)}, {E.fshare(i_m)} bzw. {E.fshare(i_v)} dieser Instanzen "
