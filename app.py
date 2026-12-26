@@ -65,6 +65,17 @@ Weiter unten: die **Kernfragen** („Reicht eine Kapazität?“, „Was kostet d
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gewicht-oder-volumen-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lieferwagen hat zwei Grenzen: Er darf nur ein bestimmtes Gewicht tragen, und im Laderaum ist nur begrenzt Platz. Wer Fahrten allein nach dem Gewicht plant, kann erst beim Beladen merken, dass sperrige Ware nicht mehr hineinpasst. Diese Demo plant an erzeugten Aufträgen Fahrten einmal mit beiden Grenzen und einmal nur mit dem Gewicht. Sie zeigt, wann die zweite Grenze verletzt wird, was es kostet, sie mitzuplanen, und wie gut Nachbessern oder eine einfache Faustregel abschneiden. Die Ergebnisse hängen vor allem davon ab, wie knapp der Platz im Vergleich zum Gewicht ist und ob schwere Sachen auch groß sind. Die Aufträge sind erzeugt, keine echten Lieferungen.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/gewicht-oder-volumen-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 st.caption("🔗 Die Adresszeile oben spiegelt Ihre aktuelle Konfiguration wider – einfach kopieren, um ein Szenario zu teilen.")
 
 PR.load_permalink_settings()
@@ -405,6 +416,26 @@ with st.expander("Wie funktioniert diese Demo?"):
                 "(eine skalare Kapazität und Fixkosten), `vrp-demo` (Tourenplanung ohne zweite Kapazität).")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gewicht-oder-volumen-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind Kunden mit Masse $m_i$ und Volumen $v_i$ und Fahrzeuge mit den Kapazitäten $Q_m$ und $Q_v$. Gesucht sind Touren, die jeden Kunden genau einmal besuchen, beide Kapazitäten einhalten und wenig kosten (Weg plus Fixkosten je Fahrzeug). $\Delta_2$ ist der relative Mehraufwand gegenüber einer Planung, die nur die Hauptdimension beachtet.
+
+| Symbol | Bedeutung |
+|---|---|
+| $m_i$, $v_i$ | Masse und Volumen des Kunden $i$ |
+| $Q_m$, $Q_v$ | Kapazität eines Fahrzeugs in Masse und Volumen |
+| $k$ | Zahl der Fahrzeuge, die die Gesamtmenge rechnerisch füllt |
+| $s$ | Reserve in Prozent auf beide Kapazitäten |
+| $\beta$ | wie viel lockerer das Volumen gegenüber der Masse ist |
+| $R$, $F$ | eine Tour, Fixkosten je Fahrzeug |
+| $\Delta_2$ | Preis der zweiten Kapazität |
+| $w_i$ | normierte Last des Kunden $i$ in den Faustregeln |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/gewicht-oder-volumen-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown("**Lesehilfe.** Gegeben sind Kunden mit Masse und Volumen, Fahrzeuge mit zwei Kapazitäten und Kosten je Tour; gesucht sind Touren, die jeden Kunden genau einmal besuchen und beide Kapazitäten einhalten. Die Symbole:")
     st.markdown(T.SYMBOLS_MARKDOWN)
     for f in T.FORMULAS:
